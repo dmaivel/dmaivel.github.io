@@ -2752,6 +2752,12 @@
       100.00% { opacity: 0; }
     }
     .p311 { animation: p311 5.0s step-end infinite; }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation-play-state: paused !important;
+      }
+    }
   </style>
   <g class="sphere">
     <circle class="d" cx="100.0" cy="0.0" r="1.5"/>

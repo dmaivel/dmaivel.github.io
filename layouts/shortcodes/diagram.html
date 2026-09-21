@@ -1,0 +1,10 @@
+{{- /* a captioned text diagram. call:
+       {{< diagram "caption text" >}}
+       ...box-drawing / monospace art...
+       {{< /diagram >}}
+       the body is verbatim: no highlighter, no markdown, html escaped. */ -}}
+{{- $caption := .Get 0 -}}
+<figure class="diagram">
+  <pre><code>{{ trim .Inner "\n" | htmlEscape | safeHTML }}</code></pre>
+  {{- with $caption }}<figcaption>{{ . | markdownify }}</figcaption>{{ end -}}
+</figure>

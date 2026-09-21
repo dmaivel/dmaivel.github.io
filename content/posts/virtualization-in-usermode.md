@@ -2,7 +2,7 @@
 title: "virtualization in usermode"
 subtitle: "can kernels run in userland?"
 date: 2023-06-17
-tags: ["assembly", "x86-internals"]
+tags: ["x86", "virtualization"]
 ---
 
 Is it possible to execute a kernel completely in usermode? Well, the short answer seems to be no, as a few issues become immediately apparent. How will we execute privileged instructions? How will memory be addressed?

@@ -1,4 +1,6 @@
 {{ define "main" }}
-  <h1 class="page-title">{{ .Title }}</h1>
-  {{ .Content }}
+  <h1>{{ .Title }}</h1>
+  <article class="post-body">
+    {{ .Content }}
+  </article>
 {{ end }}

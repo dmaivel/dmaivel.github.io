@@ -46,36 +46,52 @@ def format_date(date_str):
 def generate_tags_html(tags):
     if not tags:
         return ""
-    
-    tag_elements = []
-    for tag in tags:
-        tag_elements.append(f'    <span class="tag">#{tag}</span>')
-    
-    return '\n'.join(tag_elements)
 
-def extract_metadata_from_built_page(md_file_path):
+    return '\n'.join(f'    <span class="tag">#{tag}</span>' for tag in tags)
+
+def title_font_size(title):
+    """Step the h1 down as the title grows so short and long titles both fill
+    the measure instead of one line rattling around at 100px."""
+    n = len(title)
+    if n <= 26:
+        return 104
+    if n <= 40:
+        return 90
+    if n <= 58:
+        return 76
+    return 66
+
+def count_words(md_file_path):
+    """Body words, frontmatter excluded. The card quotes it beside the read
+    time because a word count is the one number that does not depend on an
+    assumed reading speed."""
+    with open(md_file_path, 'r', encoding='utf-8') as f:
+        content = f.read()
+    body = re.sub(r'^---\s*\n.*?\n---\s*\n', '', content, count=1, flags=re.DOTALL)
+    return len(body.split())
+
+
+def extract_read_time_from_built_page(md_file_path):
     md_path = Path(md_file_path)
     filename_stem = md_path.stem
     built_html = Path('public') / filename_stem / 'index.html'
-    
+
     if not built_html.exists():
         print(f"  Warning: Built page not found at {built_html}")
-        return None, None
-    
+        return None
+
     try:
         with open(built_html, 'r', encoding='utf-8') as f:
             content = f.read()
-        
-        metadata_match = re.search(r'(\d+)\s+words\s+(?:•|/)\s+(\d+)\s+min', content)
-        if metadata_match:
-            word_count = metadata_match.group(1)
-            read_time = metadata_match.group(2)
-            return word_count, read_time
-        
+
+        read_match = re.search(r'(\d+)\s*min read', content)
+        if read_match:
+            return read_match.group(1)
+
     except Exception as e:
         print(f"  Error reading built page: {e}")
-    
-    return None, None
+
+    return None
 
 def generate_og_image(md_file, template_path, output_dir):
     print(f"Processing: {md_file}")
@@ -94,16 +110,17 @@ def generate_og_image(md_file, template_path, output_dir):
     
     formatted_date = format_date(metadata.get('date', ''))
     tags_html = generate_tags_html(metadata.get('tags', []))
-    word_count, read_time = extract_metadata_from_built_page(md_file)
-    if word_count is None:
-        word_count = '0'
+
+    read_time = extract_read_time_from_built_page(md_file)
+    if read_time is None:
         read_time = '0'
     
     html = html.replace('{title}', title)
+    html = html.replace('{title_size}', str(title_font_size(title)))
     html = html.replace('{date}', formatted_date)
     html = html.replace('{tags}', tags_html)
-    html = html.replace('{word_count}', str(word_count))
     html = html.replace('{read_time}', str(read_time))
+    html = html.replace('{word_count}', str(count_words(md_file)))
 
     temp_html = 'temp_og_image.html'
     with open(temp_html, 'w', encoding='utf-8') as f:
@@ -137,7 +154,9 @@ def main():
     content_dir = 'content/posts'
     template_path = 'og_image_template.html'
     output_dir = 'static/images'
-    
+
+    os.makedirs(output_dir, exist_ok=True)
+
     md_files = Path(content_dir).rglob('*.md')
     
     for md_file in md_files:

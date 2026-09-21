@@ -1,5 +1,23 @@
+{{/* Box-drawing art is not code: highlighters mangle it, so render it verbatim. */}}
+{{ $isDiagram := findRE `[\x{2500}-\x{259F}]` .Inner 1 }}
 {{ $result := transform.HighlightCodeBlock . }}
 {{ $code := $result.Wrapped }}
+
+{{/* struct/union/enum Tag → type. chroma's C lexer emits the tag as a plain
+     name, indistinguishable from a local, so the tag never picks up the type
+     colour the primitives declared beside it get. */}}
+{{ $code = replaceRE `(<span class="k">(?:struct|union|enum|class)</span>\s*)<span class="n">(\w+)</span>`
+    `${1}<span class="nc">${2}</span>` $code }}
+
+{{/* hex-rays synthetic width types. typedef-shaped, not grammar, so they sit
+     with size_t and uint32_t rather than with the int/char primitives the
+     rule further down demotes to k. */}}
+{{ $code = replaceRE `<span class="n">(_BYTE|_WORD|_DWORD|_QWORD|_OWORD|_TBYTE|_BOOL8|_BOOL4)</span>`
+    `<span class="kt">${1}</span>` $code }}
+
+{{/* __intN is msvc's spelling of a primitive, so it goes where int goes */}}
+{{ $code = replaceRE `<span class="n">(__int8|__int16|__int32|__int64)</span>`
+    `<span class="k">${1}</span>` $code }}
 
 {{/* name:: → type */}}
 {{ $code = replaceRE `(<span class="n">)(\w+)(</span>::)`
@@ -45,4 +63,12 @@
 {{ $code = replaceRE `<span class="nf">(ArchRegisterId)</span>`
     `<span class="kt">${1}</span>` $code }}
 
-{{ $code | safeHTML }}
+{{ if $isDiagram }}
+<div class="code-block code-block-diagram">
+  <pre><code>{{ .Inner }}</code></pre>
+</div>
+{{ else }}
+<div class="code-block">
+  {{ $code | safeHTML }}
+</div>
+{{ end }}

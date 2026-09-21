@@ -1,0 +1,9 @@
+<ul class="index-list post-list">
+  {{ range .pages }}
+    <li>
+      <time class="row-date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2, 2006" }}</time>
+      <a class="row-title" href="{{ .RelPermalink }}">{{ .Title }}</a>
+      {{ with .Params.subtitle }}<span class="row-sub">{{ . }}</span>{{ end }}
+    </li>
+  {{ end }}
+</ul>

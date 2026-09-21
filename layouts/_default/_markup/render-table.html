@@ -1,12 +1,58 @@
+{{- /* render-table.html
+       Benchmark tables are the common case here, so columns are classified by
+       what they actually hold:
+         .num  — decimals, sizes, percentages: mono, right-aligned, so values
+                 can be compared down the column
+         .code — hex literals (0xC0000081): mono, left-aligned
+       Everything else stays in the body face. Explicit markdown alignment
+       always wins over detection. */ -}}
+
+{{- $numeric := `^\*{0,2}[~<>+-]?[0-9][0-9.,]*(x[0-9.,]+)?\s*(s|ms|us|ns|%|B|KB|MB|GB|TB|KiB|MiB|GiB|TiB|px|x)?\*{0,2}\*?$` -}}
+{{- $hexish := `^\*{0,2}0[xX][0-9a-fA-F]+\*{0,2}$` -}}
+
+{{- $cols := 0 -}}
+{{- range .THead -}}{{ $cols = len . }}{{- end -}}
+{{- if not $cols -}}{{ range .TBody }}{{ $cols = len . }}{{ end }}{{- end -}}
+
+{{- $classes := slice -}}
+{{- range $i := seq 1 $cols -}}
+  {{- $idx := sub $i 1 -}}
+  {{- $seen := 0 -}}
+  {{- $nums := 0 -}}
+  {{- $hexes := 0 -}}
+  {{- range $.TBody -}}
+    {{- with index . $idx -}}
+      {{- $text := .Text | plainify | strings.TrimSpace -}}
+      {{- if $text -}}
+        {{- $seen = add $seen 1 -}}
+        {{- if findRE $numeric $text 1 -}}{{ $nums = add $nums 1 }}{{- end -}}
+        {{- if findRE $hexish $text 1 -}}{{ $hexes = add $hexes 1 }}{{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{/* hex first: $numeric also matches 0x1000, so a hex column whose digits
+       happen to be decimal would otherwise be right-aligned as a number */}}
+  {{- if and (gt $seen 0) (eq $seen $hexes) -}}
+    {{- $classes = $classes | append "code" -}}
+  {{- else if and (gt $seen 0) (eq $seen $nums) -}}
+    {{- $classes = $classes | append "num" -}}
+  {{- else -}}
+    {{- $classes = $classes | append "" -}}
+  {{- end -}}
+{{- end -}}
+
 <div class="table-wrapper">
   <table {{ range $k, $v := .Attributes }} {{ $k }}="{{ $v }}" {{ end }}>
     <thead>
       {{ range .THead }}
         <tr>
-          {{ range . }}
-            <th {{ if .Alignment }}style="text-align: {{ .Alignment }}"{{ end }}>
-              {{ .Text | safeHTML }}
-            </th>
+          {{ range $i, $cell := . }}
+            {{ $cls := index $classes $i }}
+            {{ if $cell.Alignment }}
+              <th{{ with $cls }} class="{{ . }}"{{ end }} style="text-align: {{ $cell.Alignment }}">{{ $cell.Text | safeHTML }}</th>
+            {{ else }}
+              <th{{ with $cls }} class="{{ . }}"{{ end }}>{{ $cell.Text | safeHTML }}</th>
+            {{ end }}
           {{ end }}
         </tr>
       {{ end }}
@@ -14,10 +60,13 @@
     <tbody>
       {{ range .TBody }}
         <tr>
-          {{ range . }}
-            <td {{ if .Alignment }}style="text-align: {{ .Alignment }}"{{ end }}>
-              {{ .Text | safeHTML }}
-            </td>
+          {{ range $i, $cell := . }}
+            {{ $cls := index $classes $i }}
+            {{ if $cell.Alignment }}
+              <td{{ with $cls }} class="{{ . }}"{{ end }} style="text-align: {{ $cell.Alignment }}">{{ $cell.Text | safeHTML }}</td>
+            {{ else }}
+              <td{{ with $cls }} class="{{ . }}"{{ end }}>{{ $cell.Text | safeHTML }}</td>
+            {{ end }}
           {{ end }}
         </tr>
       {{ end }}

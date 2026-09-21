@@ -1,8 +1,8 @@
 ---
 title: "BLAS with fragment shaders"
-subtitle: "writing BLAS routines in fragment shaders."
+subtitle: "compute without compute shaders"
 date: 2024-05-05
-tags: ["programming", "research"]
+tags: ["graphics"]
 ---
 
 Compute libraries, like CUDA and OpenCL, are responsible for handling the compute pipeline over the GPU, offering acceleration for intensive mathematical routines like matrix multiplication. Compute has even been introduced in graphics libraries as an independent pipeline, including OpenGL and Vulkan, in the form of compute shaders. But, do we really need these new compute shaders? Couldn't we hack something together without using a seperate pipeline? What we're really trying to answer is: is it possible to exploit the regular old graphics pipeline to achieve performance above that of compute libraries using fragment shaders?

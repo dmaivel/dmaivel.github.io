@@ -1,0 +1,18 @@
+{{- /* post-nav.html — where to go when the article runs out, rendered once,
+       after the last paragraph. it does not travel into the right rail on
+       wide pages the way the date and the tags once did: the rail floats
+       level with the opening paragraphs, and an exit is not something to
+       offer a reader who has not started yet. source order is the reading
+       order of the row, back then forward, so the tab order matches it. */ -}}
+{{- with .PrevInSection }}
+  <div class="post-nav-prev">
+    <span class="post-nav-label">previous</span>
+    <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+  </div>
+{{- end }}
+{{- with .NextInSection }}
+  <div class="post-nav-next">
+    <span class="post-nav-label">next</span>
+    <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+  </div>
+{{- end }}

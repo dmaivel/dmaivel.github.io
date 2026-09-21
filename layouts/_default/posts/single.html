@@ -1,14 +1,28 @@
 {{ define "main" }}
   <h1>{{ .Title }}</h1>
-  <p class="muted post-meta">{{ .Date.Format "Jan 2, 2006" }} / {{ .WordCount }} words / {{ .ReadingTime }} min read{{ with .Params.tags }} / {{ range $i, $tag := . }}{{ $slug := $tag | urlize }}{{ if $i }}, {{ end }}<a href="/tags#{{ $slug }}">#{{ $tag }}</a>{{ end }}{{ end }}</p>
+  {{ with .Params.subtitle }}<p class="post-deck">{{ . }}</p>{{ end }}
+  <p class="muted post-meta">
+    <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2, 2006" }}</time>
+    / {{ .ReadingTime }} min read
+    {{ with .Params.tags }}/ {{ range $i, $t := . }}{{ if $i }}, {{ end }}{{ partial "tag.html" (dict "name" $t) }}{{ end }}{{ end }}
+  </p>
 
-  {{ .Content }}
+  {{/* .TableOfContents is a non-empty <nav> even when the post has no
+       headings, so the headings themselves are what decides. */}}
+  {{ if .Fragments.Headings }}
+    {{/* emitted twice, one shown per breakpoint: a <details> cannot start
+         open at one width and closed at another without script */}}
+    {{ $list := replaceRE `</?nav[^>]*>` `` .TableOfContents }}
+    <nav class="toc toc-rail" aria-label="contents">{{ $list | safeHTML }}</nav>
+    <details class="toc toc-fold">
+      <summary>contents</summary>
+      {{ $list | safeHTML }}
+    </details>
+  {{ end }}
 
-  <hr>
-  <p><a class="support-link" href="https://github.com/sponsors/dmaivel">support my work &lt;3</a></p>
+  <article class="post-body">
+    {{ partial "sidenotes.html" (dict "Content" .Content) | safeHTML }}
+  </article>
 
-  <footer class="site-footer">
-    <hr>
-    <p class="site-mark"><a class="site-mark-link" href="/" aria-label="home"></a></p>
-  </footer>
+  <nav class="post-nav-foot" aria-label="more posts">{{ partial "post-nav.html" . }}</nav>
 {{ end }}

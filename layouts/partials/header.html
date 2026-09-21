@@ -1,0 +1,11 @@
+{{/* .nav-label is its own element so the narrow layout can drop it;
+     aria-label carries the name either way */}}
+<nav aria-label="primary">
+  <a href="{{ "/" | relURL }}" aria-label="home">{{ partial "icon.html" (dict "name" "home" "class" "nav-icon") }}<span class="nav-label">home</span></a>
+  <span>
+    <a href="https://github.com/{{ .Site.Params.github }}" rel="me noopener" aria-label="github">{{ partial "icon.html" (dict "name" "github" "class" "nav-icon") }}<span class="nav-label">github</span></a>
+    <a href="{{ "/tags" | relURL }}" aria-label="tags">{{ partial "icon.html" (dict "name" "tags" "class" "nav-icon") }}<span class="nav-label">tags</span></a>
+    <a href="{{ "index.xml" | absURL }}" aria-label="rss">{{ partial "icon.html" (dict "name" "rss" "class" "nav-icon") }}<span class="nav-label">rss</span></a>
+    <button class="theme-toggle" type="button" aria-label="theme">{{ partial "icon.html" (dict "name" "theme" "class" "nav-icon") }}<span class="nav-label">theme</span></button>
+  </span>
+</nav>

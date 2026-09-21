@@ -3,9 +3,8 @@
   {{ range where .Site.RegularPages "Section" "posts" }}
     {{ $page := . }}
     {{ range .Params.tags }}
-      {{ $name := . }}
-      {{ $slug := $name | urlize }}
-      {{ $existing := index $tagMap $slug | default (dict "name" $name "pages" slice) }}
+      {{ $slug := . | urlize }}
+      {{ $existing := index $tagMap $slug | default (dict "name" . "pages" slice) }}
       {{ $pages := index $existing "pages" | append $page }}
       {{ $tagMap = merge $tagMap (dict $slug (dict "name" (index $existing "name") "pages" $pages)) }}
     {{ end }}
@@ -17,12 +16,10 @@
   {{ end }}
   {{ $tags = sort $tags "name" }}
 
-  <h1 class="page-title">tags</h1>
+  <h1>tags</h1>
 
   <p class="tag-index">
-    {{ range $tags }}
-      <a href="#{{ .slug }}">#{{ .name }}</a>
-    {{ end }}
+    {{ range $tags }}<a href="#{{ .slug }}">#{{ .name }}</a>{{ end }}
   </p>
 
   {{ range $tags }}
