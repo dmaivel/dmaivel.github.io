@@ -816,6 +816,11 @@ figure.diagram pre {
   margin-bottom: 0;
 }
 
+/* tight enough that box-drawing verticals join between rows */
+figure.diagram pre code {
+  line-height: 1.2;
+}
+
 /* --------------------------------------------------------------------------
    footnotes + sidenotes
    -------------------------------------------------------------------------- */
