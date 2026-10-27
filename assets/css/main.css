@@ -3,7 +3,7 @@
    -------------------------------------------------------------------------- */
 
 @font-face {
-  font-display: block;
+  font-display: swap;
   font-family: "DM Mono";
   font-style: normal;
   font-weight: 400;
@@ -11,7 +11,7 @@
 }
 
 @font-face {
-  font-display: block;
+  font-display: swap;
   font-family: "DM Mono";
   font-style: italic;
   font-weight: 400;
@@ -19,7 +19,7 @@
 }
 
 @font-face {
-  font-display: block;
+  font-display: swap;
   font-family: "DM Mono";
   font-style: normal;
   font-weight: 500;
@@ -28,7 +28,7 @@
 
 /* box drawing and arrows from plex mono (dm mono lacks them); same 0.6em advance */
 @font-face {
-  font-display: block;
+  font-display: swap;
   font-family: "DM Mono";
   font-style: normal;
   font-weight: 400;
@@ -38,7 +38,7 @@
 
 /* greek for section numbers from jetbrains mono, declared at both frame weights */
 @font-face {
-  font-display: block;
+  font-display: swap;
   font-family: "DM Mono";
   font-style: normal;
   font-weight: 400;
@@ -47,7 +47,7 @@
 }
 
 @font-face {
-  font-display: block;
+  font-display: swap;
   font-family: "DM Mono";
   font-style: normal;
   font-weight: 500;
@@ -57,7 +57,7 @@
 
 /* source serif 4 pinned at opsz 12 (caption), renamed per its OFL reserved name */
 @font-face {
-  font-display: block;
+  font-display: swap;
   font-family: "Serif4 Caption";
   font-style: normal;
   font-weight: 200 900;
@@ -65,7 +65,7 @@
 }
 
 @font-face {
-  font-display: block;
+  font-display: swap;
   font-family: "Serif4 Caption";
   font-style: italic;
   font-weight: 200 900;
@@ -74,7 +74,7 @@
 
 /* footnote back-arrow, which the serif lacks; same file as the mono box glyphs */
 @font-face {
-  font-display: block;
+  font-display: swap;
   font-family: "Serif4 Caption";
   font-style: normal;
   font-weight: 200 900;
@@ -167,12 +167,12 @@ h6 {
 h1 {
   font-size: var(--fs-1);
   margin-top: 0;
-  text-decoration: underline var(--accent);
-  text-decoration-thickness: 0.1em;
-  text-underline-offset: 0.12em;
-  /* a bg-coloured stroke behind the glyphs cuts the line around descenders,
-     tighter than skip-ink */
-  text-decoration-skip-ink: none;
+}
+
+/* a background, not text-decoration, which the stroke hid on ios; sits 0.15em
+   to 0.25em below the baseline, and the bg-coloured stroke cuts it at descenders */
+h1 > span {
+  background: linear-gradient(var(--accent), var(--accent)) no-repeat 0 calc(100% - 0.06em) / 100% 0.1em;
   -webkit-text-stroke: 0.2em var(--bg);
   paint-order: stroke fill;
 }

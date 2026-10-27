@@ -16,7 +16,7 @@
   {{ end }}
   {{ $tags = sort $tags "name" }}
 
-  <h1>tags</h1>
+  <h1><span>tags</span></h1>
 
   <p class="tag-index">
     {{ range $tags }}<a href="#{{ .slug }}">#{{ .name }}</a>{{ end }}

@@ -1,7 +1,7 @@
 {{ define "main" }}
   <header class="hero">
     <div>
-      <h1>{{ .Site.Title }}</h1>
+      <h1><span>{{ .Site.Title }}</span></h1>
       {{ with .Site.Params.description }}<p class="deck">{{ . }}</p>{{ end }}
       {{/* links about the person, home only */}}
       <p class="hero-links">
