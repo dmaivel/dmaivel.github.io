@@ -6,8 +6,8 @@
   var toggle = document.querySelector(".theme-toggle");
   if (!toggle) return;
 
-  var meta = document.querySelector('meta[name="theme-color"]');
-  var BG = { light: "#ffffff", dark: "#121212" };
+  var metas = document.querySelectorAll('meta[name="theme-color"]');
+  var BG = { light: "#ffffff", dark: "#111111" };
 
   var current = function () {
     return (
@@ -25,7 +25,9 @@
 
   var apply = function (theme) {
     root.dataset.theme = theme;
-    if (meta) meta.setAttribute("content", BG[theme]);
+    metas.forEach(function (m) {
+      m.setAttribute("content", BG[theme]);
+    });
     describe(theme);
     try {
       localStorage.setItem("theme", theme);

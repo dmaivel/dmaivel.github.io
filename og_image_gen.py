@@ -54,12 +54,12 @@ def title_font_size(title):
     the measure instead of one line rattling around at 100px."""
     n = len(title)
     if n <= 26:
-        return 104
+        return 84
     if n <= 40:
-        return 90
+        return 72
     if n <= 58:
-        return 76
-    return 66
+        return 60
+    return 52
 
 def count_words(md_file_path):
     """Body words, frontmatter excluded. The card quotes it beside the read

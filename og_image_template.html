@@ -5,27 +5,26 @@
   <style>
     @font-face {
       font-display: swap;
-      font-family: "Space Grotesk";
+      font-family: "DM Mono";
       font-style: normal;
-      font-weight: 100 900;
-      src: url("./static/fonts/space-grotesk-var-latin.woff2") format("woff2");
+      font-weight: 400;
+      src: url("./static/fonts/dm-mono-latin-400.woff2") format("woff2");
     }
 
     @font-face {
       font-display: swap;
-      font-family: "JetBrains Mono";
+      font-family: "DM Mono";
       font-style: normal;
-      font-weight: 400;
-      src: url("./static/fonts/jetbrains-mono-v24-greek_latin-regular.woff2") format("woff2");
+      font-weight: 500;
+      src: url("./static/fonts/dm-mono-latin-500.woff2") format("woff2");
     }
 
     :root {
-      /* the dark half of the palette in assets/css/main.css */
-      --bg: #121212;
-      --text: #d4d4d4;
-      --muted: #a6a6a6;
-      --line: #3a3a3a;
-      --accent: #c8a6fb;
+      --bg: #ffffff;
+      --strong: #141414;
+      --muted: #6b6b6b;
+      --line: #c4c4c4;
+      --accent: #ac7300;
     }
 
     * {
@@ -38,19 +37,17 @@
       margin: 0;
       padding: 54px 64px;
       background: var(--bg);
-      color: var(--text);
-      font-family: "Space Grotesk", system-ui, sans-serif;
+      color: var(--strong);
+      font-family: "DM Mono", monospace;
       overflow: hidden;
     }
 
-    /* the rules are the card's edge: a dark card has no boundary against
-       dark feed chrome without them */
     .card {
       display: flex;
       flex-direction: column;
       height: 100%;
-      border-top: 1px solid var(--line);
-      border-bottom: 1px solid var(--line);
+      border-top: 2px solid var(--line);
+      border-bottom: 2px solid var(--line);
       padding: 38px 0;
     }
 
@@ -60,7 +57,6 @@
       justify-content: space-between;
       gap: 36px;
       margin-bottom: 22px;
-      font-family: "JetBrains Mono", monospace;
       font-size: 28px;
     }
 
@@ -77,15 +73,16 @@
     h1 {
       max-width: 980px;
       margin: 0;
-      color: var(--text);
+      color: var(--strong);
       font-size: {title_size}px;
-      line-height: 1.05;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      text-decoration: underline;
-      text-decoration-color: var(--accent);
-      text-decoration-thickness: 6px;
-      text-underline-offset: 14px;
+      line-height: 1.15;
+      font-weight: 500;
+      text-decoration: underline var(--accent);
+      text-decoration-thickness: 0.1em;
+      text-underline-offset: 0.12em;
+      text-decoration-skip-ink: none;
+      -webkit-text-stroke: 0.2em var(--bg);
+      paint-order: stroke fill;
     }
 
     .footer {
@@ -101,7 +98,6 @@
       flex-wrap: wrap;
       gap: 14px;
       min-width: 0;
-      font-family: "JetBrains Mono", monospace;
       font-size: 28px;
     }
 
@@ -114,7 +110,7 @@
     .cat {
       flex: 0 0 auto;
       margin: 0;
-      font-family: "Space Grotesk", system-ui, sans-serif;
+      font-family: system-ui, sans-serif;
       font-size: 32px;
       line-height: 1.2;
       color: var(--muted);

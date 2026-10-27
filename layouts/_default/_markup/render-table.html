@@ -1,11 +1,5 @@
-{{- /* render-table.html
-       Benchmark tables are the common case here, so columns are classified by
-       what they actually hold:
-         .num  — decimals, sizes, percentages: mono, right-aligned, so values
-                 can be compared down the column
-         .code — hex literals (0xC0000081): mono, left-aligned
-       Everything else stays in the body face. Explicit markdown alignment
-       always wins over detection. */ -}}
+{{- /* numeric columns get .num (mono, right-aligned), hex columns .code (mono);
+       explicit markdown alignment wins */ -}}
 
 {{- $numeric := `^\*{0,2}[~<>+-]?[0-9][0-9.,]*(x[0-9.,]+)?\s*(s|ms|us|ns|%|B|KB|MB|GB|TB|KiB|MiB|GiB|TiB|px|x)?\*{0,2}\*?$` -}}
 {{- $hexish := `^\*{0,2}0[xX][0-9a-fA-F]+\*{0,2}$` -}}
@@ -30,8 +24,7 @@
       {{- end -}}
     {{- end -}}
   {{- end -}}
-  {{/* hex first: $numeric also matches 0x1000, so a hex column whose digits
-       happen to be decimal would otherwise be right-aligned as a number */}}
+{{/* hex first: $numeric also matches 0x1000 */}}
   {{- if and (gt $seen 0) (eq $seen $hexes) -}}
     {{- $classes = $classes | append "code" -}}
   {{- else if and (gt $seen 0) (eq $seen $nums) -}}

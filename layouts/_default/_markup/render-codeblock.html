@@ -3,21 +3,17 @@
 {{ $result := transform.HighlightCodeBlock . }}
 {{ $code := $result.Wrapped }}
 
-{{/* struct/union/enum Tag → type. chroma's C lexer emits the tag as a plain
-     name, indistinguishable from a local, so the tag never picks up the type
-     colour the primitives declared beside it get. */}}
+{{/* struct/union/enum Tag → type (chroma emits the tag as a plain name) */}}
 {{ $code = replaceRE `(<span class="k">(?:struct|union|enum|class)</span>\s*)<span class="n">(\w+)</span>`
     `${1}<span class="nc">${2}</span>` $code }}
 
-{{/* hex-rays synthetic width types. typedef-shaped, not grammar, so they sit
-     with size_t and uint32_t rather than with the int/char primitives the
-     rule further down demotes to k. */}}
+{{/* hex-rays width types (_DWORD etc.) → type, like size_t */}}
 {{ $code = replaceRE `<span class="n">(_BYTE|_WORD|_DWORD|_QWORD|_OWORD|_TBYTE|_BOOL8|_BOOL4)</span>`
     `<span class="kt">${1}</span>` $code }}
 
-{{/* __intN is msvc's spelling of a primitive, so it goes where int goes */}}
-{{ $code = replaceRE `<span class="n">(__int8|__int16|__int32|__int64)</span>`
-    `<span class="k">${1}</span>` $code }}
+{{/* msvc __intN → primitive (chroma emits n or kr) */}}
+{{ $code = replaceRE `<span class="(?:n|kr)">(__int8|__int16|__int32|__int64)</span>`
+    `<span class="k prim">${1}</span>` $code }}
 
 {{/* name:: → type */}}
 {{ $code = replaceRE `(<span class="n">)(\w+)(</span>::)`
@@ -51,12 +47,14 @@
 {{ $code = replaceRE `(<span class="o">\.</span><span class="n">)(\w+)(</span>)`
     `<span class="o">.</span><span class="na">${2}</span>` $code }}
 
-{{/* Reclassify specific primitive types from kt → k */}}
+{{/* primitives → "k prim": keywords unless a theme colours prim as a type */}}
 {{ $code = replaceRE `<span class="kt">(void|int|float|bool|char|str|u8|u16|u32|u64|u128|i8|i16|i32|i64|i128|f32|f64|usize|isize|unsigned|signed)</span>`
-    `<span class="k">${1}</span>` $code }}
+    `<span class="k prim">${1}</span>` $code }}
 
-{{/* Reclassify specific types to kt that were being mistreated as variable names */}}
-{{ $code = replaceRE `<span class="n">(vec2|vec3|vec4|sampler2D|uniform|in|out)</span>`
+{{/* glsl types and qualifiers, which chroma's c lexer reads as names */}}
+{{ $code = replaceRE `<span class="n">(vec2|vec3|vec4|sampler2D)</span>`
+    `<span class="k prim">${1}</span>` $code }}
+{{ $code = replaceRE `<span class="n">(uniform|in|out)</span>`
     `<span class="k">${1}</span>` $code }}
 
 {{/* Reclassify specific types to kt that were being mistreated as variable names */}}

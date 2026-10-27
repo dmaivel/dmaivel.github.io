@@ -24,13 +24,6 @@
 
   {{ range $tags }}
     <h2 id="{{ .slug }}">{{ .name }}</h2>
-    <ul>
-      {{ range sort .pages "Date" "desc" }}
-        <li>
-          <a href="{{ .RelPermalink }}">{{ .Title }}</a>
-          <span class="muted">/ {{ .Date.Format "Jan 2, 2006" }}</span>
-        </li>
-      {{ end }}
-    </ul>
+    {{ partial "post-list.html" (dict "pages" (sort .pages "Date" "desc")) }}
   {{ end }}
 {{ end }}

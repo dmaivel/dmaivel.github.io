@@ -1,11 +1,7 @@
-{{- /* github-style alert. call: {{< alert "warning" "optional title" >}} */ -}}
 {{- $type := .Get 0 | default "note" -}}
 {{- $title := .Get 1 | default $type -}}
 
 <div class="alert alert-{{ $type }}">
-  {{ partial "icon.html" (dict "name" $type "class" "alert-icon") }}
-  <div class="alert-content">
-    <div class="alert-title">{{ $title }}</div>
-    <div>{{ .Inner | markdownify }}</div>
-  </div>
+  <div class="alert-title">{{ partial "icon.html" (dict "name" $type "class" "alert-icon") }}{{ $title }}</div>
+  <div class="alert-body">{{ .Inner | markdownify }}</div>
 </div>

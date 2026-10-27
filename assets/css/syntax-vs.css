@@ -11,9 +11,8 @@
 .chroma .mh,
 .chroma .mi,
 .chroma .mo {
-  /* vs's #098658 lands at 4.41:1 on --code-bg; this is the smallest step
-     along its own hue that clears AA (dE 1.0) */
-  color: light-dark(#018355, #b5cea8);
+  /* vs #098658, darkened to clear AA on --code-bg */
+  color: light-dark(#008154, #b5cea8);
 }
 
 .chroma .k,
@@ -52,9 +51,8 @@
 .chroma .kt,
 .chroma .nb,
 .chroma .nc {
-  /* vs's #2b91af lands at 3.49:1 on --code-bg; this is the smallest step
-     along its own hue that clears AA (dE 6.5) */
-  color: light-dark(#057d9b, #4ec9b0);
+  /* vs #2b91af, darkened to clear AA on --code-bg */
+  color: light-dark(#007b99, #4ec9b0);
 }
 
 .chroma .s,
@@ -76,11 +74,12 @@
 }
 
 .chroma .cp {
-  color: light-dark(#727272, #6a9955);
+  /* vs #808080, darkened to clear AA on --code-bg */
+  color: light-dark(#717171, #6a9955);
 }
 
 .chroma .cpf {
-  color: light-dark(#727272, #d4d4d4);
+  color: light-dark(#717171, #d4d4d4);
 }
 
 .chroma .fm {
@@ -130,7 +129,6 @@
 .chroma .hl {
   display: block;
   width: 100%;
-  /* an opaque band, not opacity: dimming the line makes the highlighted row
-     the least readable one in the block */
-  background-color: light-dark(#eeeeee, #2d2d2d);
+  /* opaque band; vs #eeeeee vanishes on --code-bg */
+  background-color: light-dark(#e8e8e8, #2d2d2d);
 }

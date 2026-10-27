@@ -1,13 +1,10 @@
 {{ $content := .Content }}
-{{/* how much prose the 200px rail holds before a note stops being marginalia:
-     roughly a dozen lines at 0.8em, measured on the rail itself. past that the
-     note is a passage of its own and reads better at the bottom. */}}
-{{ $maxRail := 280 }}
+{{/* longest note (plain-text chars) the 230px rail takes, about a dozen lines */}}
+{{ $maxRail := 320 }}
 {{ range $i := seq 1 100 }}
   {{ $matches := findRE (printf `(?s)<li id="fn:%d"[^>]*>(.*?)</li>` $i) $content 1 }}
   {{ if $matches }}
-    {{/* explicit value: a note lifted into the margin leaves the list with
-         display:none, and an <ol> would otherwise renumber what remains */}}
+    {{/* explicit value: lifted notes are hidden from the list, which would renumber */}}
     {{ $content = replaceRE (printf `(?s)(<li id="fn:%d")` $i) (printf `$1 value="%d"` $i) $content }}
     {{ $li := index $matches 0 }}
     {{ $body := replaceRE (printf `(?s)^<li id="fn:%d"[^>]*>(.*)</li>$` $i) `$1` $li }}
@@ -15,10 +12,8 @@
     {{ $body = replaceRE (printf `(?s)(?:&#160;)?<a href="#fnref\d*:%d"[^>]*>.*?</a>` $i) "" $body }}
     {{ $body = replaceRE `(?s)^\s*(.*?)\s*$` `$1` $body }}
     {{ $paraCount := len (findRE `<p>` $body) }}
-    {{/* a single short paragraph floats into the margin, citations included.
-         more than one, a list, or more prose than the rail can carry would
-         stack below its marker, so it stays in the list and its marker is
-         tagged so the reader can tell before clicking */}}
+    {{/* one short paragraph goes to the margin; longer notes, several paragraphs
+         or lists stay at the bottom, and their marker is tagged */}}
     {{ if and (eq $paraCount 1) (not (findRE `(?s)<li[ >]` $body)) (le (strings.RuneCount (plainify $body)) $maxRail) }}
       {{ $note := replaceRE `(?s)^<p>(.*)</p>$` `$1` $body }}
       {{ $note = replaceRE `\$` `$$` $note }}

@@ -1,20 +1,31 @@
 {{ define "main" }}
-  {{ with .Site.Params.avatar }}
-    <img class="avatar" src="{{ . }}" width="96" height="96" alt="" loading="eager" fetchpriority="high">
-  {{ end }}
-  <h1 class="site-title">{{ .Site.Title }}</h1>
-  <p>{{ .Site.Params.description }}</p>
+  <header class="hero">
+    <div>
+      <h1>{{ .Site.Title }}</h1>
+      {{ with .Site.Params.description }}<p class="deck">{{ . }}</p>{{ end }}
+      {{/* links about the person, home only */}}
+      <p class="hero-links">
+        <a href="https://github.com/{{ .Site.Params.github }}" rel="me noopener">github</a>
+      </p>
+    </div>
+    {{ with .Site.Params.avatar }}
+      <img class="avatar" src="{{ . }}" width="64" height="64" alt="" loading="eager" fetchpriority="high">
+    {{ end }}
+  </header>
 
   <h2 class="index-heading">writing</h2>
   {{ partial "post-list.html" (dict "pages" ((where .Site.RegularPages "Section" "posts").ByDate.Reverse)) }}
 
   {{ with .Site.Params.projects }}
     <h2 class="index-heading">projects</h2>
-    <ul class="index-list project-list">
+    <ul class="project-grid">
       {{ range . }}
         <li>
-          <a class="row-title" href="{{ .url }}" rel="noopener">{{ .name }}</a>
-          <span class="row-sub">{{ .description }}</span>
+          <a href="{{ .url }}" rel="noopener">
+            <span class="project-name">{{ .name }}</span>
+            {{ with .lang }}<span class="project-lang">{{ . }}</span>{{ end }}
+            <span class="project-desc">{{ .description }}</span>
+          </a>
         </li>
       {{ end }}
     </ul>

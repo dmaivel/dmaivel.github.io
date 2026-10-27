@@ -6,7 +6,6 @@ enableRobotsTXT = true
 
 [markup]
   [markup.highlight]
-    style = "vs"
     noClasses = false
 [markup.goldmark.renderer]
   unsafe = true
@@ -26,33 +25,39 @@ enableRobotsTXT = true
 [params]
   favicon = "./favicon.png"
   htmlLang = 'en-us'
-  description = 'I explore compilers, operating systems, virtualization, and runtimes.'
+  description = 'I explore compilers, OSes, virtualization, and runtimes.'
   ogLocale = 'en_US'
   github = 'dmaivel'
   avatar = 'https://avatars.githubusercontent.com/u/38770072?v=4'
 
   [[params.projects]]
     name = 'ntoseye'
+    lang = 'rust'
     url = 'https://github.com/dmaivel/ntoseye'
     description = 'WinDbg-like Windows kernel debugger for Linux and macOS hosts'
   [[params.projects]]
     name = 'SharedGL'
+    lang = 'c'
     url = 'https://github.com/dmaivel/SharedGL'
-    description = 'OpenGL 4.6 for Windows guests in QEMU/KVM via shared memory or sockets'
+    description = 'OpenGL 4.6 for Windows guests in QEMU/KVM via shared memory & sockets'
   [[params.projects]]
     name = 'covirt'
+    lang = 'c++'
     url = 'https://github.com/dmaivel/covirt'
     description = 'x86-64 code virtualizer with obfuscation passes, including MBA'
   [[params.projects]]
     name = 'libdecomp'
+    lang = 'c'
     url = 'https://github.com/dmaivel/libdecomp'
-    description = 'library for decompiling x86 and ARM64 bytecode into optimized source code'
+    description = 'library for decompiling x86 and ARM64 bytecode into pseudocode'
   [[params.projects]]
     name = 'vscc'
+    lang = 'c'
     url = 'https://github.com/dmaivel/vscc'
     description = 'x86-64 JIT compiler backend with no third party dependencies'
   [[params.projects]]
     name = 'glBLAS'
+    lang = 'c'
     url = 'https://github.com/dmaivel/glBLAS'
     description = 'BLAS functions written in OpenGL fragment shaders'
 

@@ -1,7 +1,4 @@
-{{- /* hugo's embedded feed, plus the whole article in content:encoded so a
-       reader app gets the post and not a 70-word teaser. root-relative
-       hrefs and srcs are made absolute on the way out: a feed has no base
-       url to resolve them against. */ -}}
+{{- /* hugo's embedded feed plus full content:encoded; relative urls made absolute */ -}}
 {{- $pages := where .Site.RegularPages "Section" "posts" -}}
 {{- $limit := .Site.Config.Services.RSS.Limit -}}
 {{- if ge $limit 1 }}{{ $pages = $pages | first $limit }}{{ end -}}

@@ -4,33 +4,32 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  {{/* set by the bootstrap below; must track the --bg pair in main.css */}}
-  <meta name="theme-color" content="#ffffff">
+  {{/* follow the system without js; a stored choice overrides both below.
+       must track the --bg pair in main.css */}}
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
   <title>{{ if .IsHome }}{{ .Site.Title }}{{ else }}{{ .Title }} · {{ .Site.Title }}{{ end }}</title>
   <script>
     (function () {
       /* must run before the body: revealing the toggle later shifts the nav */
       document.documentElement.dataset.js = "";
-      var dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
       try {
         var t = localStorage.getItem("theme");
         if (t === "light" || t === "dark") {
           document.documentElement.dataset.theme = t;
-          dark = t === "dark";
+          document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) {
+            m.setAttribute("content", t === "dark" ? "#111111" : "#ffffff");
+          });
         }
       } catch (e) {}
-      document
-        .querySelector('meta[name="theme-color"]')
-        .setAttribute("content", dark ? "#121212" : "#ffffff");
     })();
   </script>
   <link rel="icon" href="{{ .Site.Params.favicon | relURL }}" type="image/png">
-  <link rel="preload" href="{{ "fonts/inter-var-latin.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="{{ "fonts/inter-var-latin-italic.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="{{ "fonts/space-grotesk-var-latin.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="{{ "fonts/jetbrains-mono-v24-greek_latin-regular.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
-  {{/* swap the one name: syntax-vs, syntax-sage, syntax-tango-flat,
-       syntax-tango or syntax-min */}}
+  <link rel="preload" href="{{ "fonts/dm-mono-latin-400.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{{ "fonts/dm-mono-latin-500.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
+  {{ if and .IsPage (eq .Section "posts") }}
+    <link rel="preload" href="{{ "fonts/serif4-caption-latin.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
+  {{ end }}
   {{ $css := slice (resources.Get "css/main.css") (resources.Get "css/syntax-vs.css") | resources.Concat "css/site.css" }}
   {{ if hugo.IsProduction }}
     {{ $css = $css | minify | fingerprint }}

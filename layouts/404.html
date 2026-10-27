@@ -1,5 +1,7 @@
 {{ define "main" }}
-  <h1>page not found</h1>
-  <p>this URL does not resolve. it may have moved, or never existed.</p>
-  <p><a href="{{ .Site.Home.RelPermalink }}">back home</a></p>
+  <h1>not found</h1>
+  <p class="muted">nothing lives at <code id="missing-path">this address</code>.</p>
+  <p>back to <a href="{{ .Site.Home.RelPermalink }}">home</a>.</p>
+
+  <script>document.getElementById("missing-path").textContent = location.pathname;</script>
 {{ end }}

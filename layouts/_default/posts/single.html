@@ -1,17 +1,15 @@
 {{ define "main" }}
   <h1>{{ .Title }}</h1>
-  {{ with .Params.subtitle }}<p class="post-deck">{{ . }}</p>{{ end }}
+  {{ with .Params.subtitle }}<p class="deck">{{ . }}</p>{{ end }}
   <p class="muted post-meta">
-    <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2, 2006" }}</time>
-    / {{ .ReadingTime }} min read
-    {{ with .Params.tags }}/ {{ range $i, $t := . }}{{ if $i }}, {{ end }}{{ partial "tag.html" (dict "name" $t) }}{{ end }}{{ end }}
+    <span><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2, 2006" }}</time> · {{ .ReadingTime }} min read</span>
+    {{ with .Params.tags }}<span>{{ range $i, $t := . }}{{ if $i }} {{ end }}{{ partial "tag.html" (dict "name" $t) }}{{ end }}</span>{{ end }}
   </p>
 
-  {{/* .TableOfContents is a non-empty <nav> even when the post has no
-       headings, so the headings themselves are what decides. */}}
+  {{/* .TableOfContents is never empty, so check the headings */}}
   {{ if .Fragments.Headings }}
-    {{/* emitted twice, one shown per breakpoint: a <details> cannot start
-         open at one width and closed at another without script */}}
+    {{/* emitted twice, one per breakpoint: a <details> can't be open at one
+         width and closed at another without js */}}
     {{ $list := replaceRE `</?nav[^>]*>` `` .TableOfContents }}
     <nav class="toc toc-rail" aria-label="contents">{{ $list | safeHTML }}</nav>
     <details class="toc toc-fold">
