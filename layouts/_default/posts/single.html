@@ -2,7 +2,7 @@
   <h1><span>{{ .Title }}</span></h1>
   {{ with .Params.subtitle }}<p class="deck">{{ . }}</p>{{ end }}
   <p class="muted post-meta">
-    <span><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2, 2006" }}</time> · {{ .ReadingTime }} min read</span>
+    <span><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2, 2006" }}</time> · {{ .WordCount }} words · {{ .ReadingTime }} min read</span>
     {{ with .Params.tags }}<span>{{ range $i, $t := . }}{{ if $i }} {{ end }}{{ partial "tag.html" (dict "name" $t) }}{{ end }}</span>{{ end }}
   </p>
 

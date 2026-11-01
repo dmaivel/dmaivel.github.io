@@ -61,37 +61,31 @@ def title_font_size(title):
         return 60
     return 52
 
-def count_words(md_file_path):
-    """Body words, frontmatter excluded. The card quotes it beside the read
-    time because a word count is the one number that does not depend on an
-    assumed reading speed."""
-    with open(md_file_path, 'r', encoding='utf-8') as f:
-        content = f.read()
-    body = re.sub(r'^---\s*\n.*?\n---\s*\n', '', content, count=1, flags=re.DOTALL)
-    return len(body.split())
-
-
-def extract_read_time_from_built_page(md_file_path):
+def extract_stats_from_built_page(md_file_path):
+    """Word count and read time as the post page shows them (hugo's
+    .WordCount and .ReadingTime), so the card never disagrees with the page.
+    Returns (words, minutes); either is None if the page lacks it."""
     md_path = Path(md_file_path)
     filename_stem = md_path.stem
     built_html = Path('public') / filename_stem / 'index.html'
 
     if not built_html.exists():
         print(f"  Warning: Built page not found at {built_html}")
-        return None
+        return None, None
 
     try:
         with open(built_html, 'r', encoding='utf-8') as f:
             content = f.read()
 
-        read_match = re.search(r'(\d+)\s*min read', content)
-        if read_match:
-            return read_match.group(1)
+        # the post's details line: "<date> \u00b7 N words \u00b7 M min read"
+        match = re.search(r'(\d+) words \u00b7 (\d+) min read', content)
+        if match:
+            return match.group(1), match.group(2)
 
     except Exception as e:
         print(f"  Error reading built page: {e}")
 
-    return None
+    return None, None
 
 def generate_og_image(md_file, template_path, output_dir):
     print(f"Processing: {md_file}")
@@ -111,16 +105,14 @@ def generate_og_image(md_file, template_path, output_dir):
     formatted_date = format_date(metadata.get('date', ''))
     tags_html = generate_tags_html(metadata.get('tags', []))
 
-    read_time = extract_read_time_from_built_page(md_file)
-    if read_time is None:
-        read_time = '0'
+    word_count, read_time = extract_stats_from_built_page(md_file)
     
     html = html.replace('{title}', title)
     html = html.replace('{title_size}', str(title_font_size(title)))
     html = html.replace('{date}', formatted_date)
     html = html.replace('{tags}', tags_html)
-    html = html.replace('{read_time}', str(read_time))
-    html = html.replace('{word_count}', str(count_words(md_file)))
+    html = html.replace('{read_time}', read_time or '0')
+    html = html.replace('{word_count}', word_count or '0')
 
     temp_html = 'temp_og_image.html'
     with open(temp_html, 'w', encoding='utf-8') as f:

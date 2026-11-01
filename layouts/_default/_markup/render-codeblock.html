@@ -61,6 +61,13 @@
 {{ $code = replaceRE `<span class="nf">(ArchRegisterId)</span>`
     `<span class="kt">${1}</span>` $code }}
 
+{{/* nasm: chroma reads `ptr` and jump targets (jmp .L2) as variables. ptr is
+     an operand size like dword; the rest name labels, so they match .L2: */}}
+{{ if eq .Type "nasm" }}
+  {{ $code = replaceRE `<span class="nv">ptr</span>` `<span class="kt">ptr</span>` $code }}
+  {{ $code = replaceRE `<span class="nv">` `<span class="nl">` $code }}
+{{ end }}
+
 {{ if $isDiagram }}
 <div class="code-block code-block-diagram">
   <pre><code>{{ .Inner }}</code></pre>

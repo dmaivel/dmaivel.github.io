@@ -2,6 +2,9 @@
    dmaivel.com
    -------------------------------------------------------------------------- */
 
+/* font-display: swap keeps text readable if a font is slow; baseof.html
+   preloads every face a page draws, so they normally land before the text
+   is drawn and nothing visibly swaps */
 @font-face {
   font-display: swap;
   font-family: "DM Mono";
@@ -55,31 +58,35 @@
   unicode-range: U+0370-03FF;
 }
 
-/* source serif 4 pinned at opsz 12 (caption), renamed per its OFL reserved name */
+/* roboto slab for article prose (fontsource latin subsets). it has no italic,
+   so the browser slants the upright for emphasis */
 @font-face {
   font-display: swap;
-  font-family: "Serif4 Caption";
+  font-family: "Roboto Slab";
   font-style: normal;
-  font-weight: 200 900;
-  src: url("../fonts/serif4-caption-latin.woff2") format("woff2");
+  font-weight: 400;
+  src: url("../fonts/roboto-slab-latin-400.woff2") format("woff2");
 }
 
 @font-face {
   font-display: swap;
-  font-family: "Serif4 Caption";
-  font-style: italic;
-  font-weight: 200 900;
-  src: url("../fonts/serif4-caption-latin-italic.woff2") format("woff2");
+  font-family: "Roboto Slab";
+  font-style: normal;
+  font-weight: 700;
+  src: url("../fonts/roboto-slab-latin-700.woff2") format("woff2");
 }
 
-/* footnote back-arrow, which the serif lacks; same file as the mono box glyphs */
+/* arrows (footnote back-links), which the latin subset lacks; same file as
+   the mono box glyphs. its descriptors must equal the regular face's: with a
+   weight range it wins font matching for 400 outright, and latin text falls
+   through to the fallback fonts */
 @font-face {
   font-display: swap;
-  font-family: "Serif4 Caption";
+  font-family: "Roboto Slab";
   font-style: normal;
-  font-weight: 200 900;
+  font-weight: 400;
   src: url("../fonts/ibm-plex-mono-box.woff2") format("woff2");
-  unicode-range: U+21A9;
+  unicode-range: U+2190-21FF;
 }
 
 /* --------------------------------------------------------------------------
@@ -89,17 +96,20 @@
 :root {
   color-scheme: light dark;
 
-  /* mono for the frame and code, serif for article prose */
+  /* mono for the frame and code, a slab serif for article prose */
   --font-mono: "DM Mono", ui-monospace, "DejaVu Sans Mono", Menlo, Consolas, monospace;
-  --font-prose: "Serif4 Caption", Charter, "Bitstream Charter", Georgia, serif;
+  --font-prose: "Roboto Slab", Rockwell, Georgia, serif;
 
-  --frame: 680px;
+  /* ~80 characters of prose; 77 columns of code at --fs-code, enough for the
+     widest diagrams, while longer lines scroll */
+  --frame: 720px;
   --rail: 230px;
   --rail-gap: 24px;
 
-  --fs-1: 30px;
+  /* large enough that a title spans most of the column; phones take 30px */
+  --fs-1: 38px;
   --fs-2: 22px;
-  --fs-3: 18px;
+  --fs-3: 20px;
   --fs-body: 15px;
   --fs-prose: 18px;
   --fs-sm: 14px;
@@ -107,7 +117,6 @@
   --fs-code: 15px;
 
   --bg: light-dark(#ffffff, #111111);
-  --surface: light-dark(#f4f4f4, #191919);
   --strong: light-dark(#141414, #ebebeb);
   --text: light-dark(#2b2b2b, #c8c8c8);
   --muted: light-dark(#6b6b6b, #818181);
@@ -115,7 +124,9 @@
   --line-strong: light-dark(#8c8c8c, #595959);
   --code-bg: light-dark(#f6f6f6, #171717);
   /* blue: light-dark(#2557b5, #8fb4ff) */
-  --accent: light-dark(#ac7300, #f2ab35);
+  /* periwinkle: #9e9eff on dark; on white it is too faint for text (2.4:1),
+     so light mode takes the same hue deeper (4.7:1) */
+  --accent: light-dark(#6464e6, #9e9eff);
   --link: var(--strong);
   --link-underline: light-dark(#c4c4c4, #494949);
 }
@@ -593,7 +604,17 @@ body > nav > span {
 .post-body {
   font-family: var(--font-prose);
   font-size: var(--fs-prose);
-  line-height: 1.65;
+  line-height: 1.7;
+}
+
+/* inline code at the code size, not 0.85em of the prose */
+.post-body code:not(pre code) {
+  font-size: var(--fs-code);
+}
+
+/* notes are set smaller, and their code follows them */
+.post-body :is(.sidenote, .footnotes) code {
+  font-size: 0.85em;
 }
 
 .post-nav-foot {
@@ -678,8 +699,8 @@ main {
   content: counter(h2, lower-greek) "." counter(h3) ".";
 }
 
-/* numbers hang in the left margin when there is room */
-@media (min-width: 820px) {
+/* numbers hang in the left margin when there is room: the frame plus 70px a side */
+@media (min-width: 860px) {
   .post-body :is(h2, h3).content-heading {
     position: relative;
   }
@@ -823,7 +844,8 @@ code:not(pre code) {
 
 pre {
   overflow-x: auto;
-  padding: 12px;
+  /* 10px a side leaves 77 columns of 15px mono in the frame */
+  padding: 12px 10px;
   border: 1px solid var(--line);
   background: var(--code-bg);
   font-size: var(--fs-code);
@@ -863,7 +885,6 @@ pre,
 
 .table-wrapper {
   margin-bottom: 16px;
-  border: 1px solid var(--line);
 }
 
 .table-wrapper table {
@@ -874,54 +895,59 @@ pre,
   overflow-y: hidden;
 }
 
+/* sized to its content and centred, with a rule above, one under the header
+   and one below; faint stripes help follow a row across */
 table {
   border-collapse: collapse;
-  width: 100%;
+  margin-inline: auto;
+  border-top: 1px solid var(--line-strong);
+  border-bottom: 1px solid var(--line-strong);
   font-family: var(--font-mono);
-  font-size: var(--fs-sm);
+  /* tables are data, set like code */
+  font-size: var(--fs-code);
 }
 
 th,
 td {
-  border-bottom: 1px solid var(--line);
-  padding: 6px 10px;
+  padding: 3px 10px;
   /* a length, not a ratio, so mono cells don't shrink the row */
-  line-height: 22px;
+  line-height: 21px;
   vertical-align: top;
 }
 
 th {
-  background: var(--surface);
+  border-bottom: 1px solid var(--line-strong);
   font-weight: 500;
   text-align: left;
 }
 
-tbody tr:last-child td {
-  border-bottom: 0;
+/* translucent, so one value works on both themes' backgrounds */
+tbody tr:nth-child(even) {
+  background: color-mix(in srgb, var(--text) 5%, transparent);
 }
 
-tbody tr:nth-child(even) {
-  background: color-mix(in srgb, var(--bg) 96%, var(--text));
+/* a faint rule where the first column changes value (render-table.html) */
+tr.group-start td {
+  border-top: 1px solid var(--line);
 }
 
 th.num,
 td.num {
-  font-family: var(--font-mono);
-  font-size: var(--fs-xs);
   text-align: right;
 }
 
-th.code,
-td.code {
-  font-family: var(--font-mono);
-  font-size: var(--fs-xs);
+/* a number keeps its unit ("4 KiB"); a narrow screen scrolls the table instead */
+td:is(.num, .code) {
+  white-space: nowrap;
 }
 
+/* the table is already mono, so inline code drops its chip and keeps the
+   cell's size rather than the usual 0.85em */
 th code:not(pre code),
 td code:not(pre code) {
   background: none;
   padding: 0;
-  font-size: var(--fs-xs);
+  font-size: inherit;
 }
 
 /* --------------------------------------------------------------------------
@@ -1019,7 +1045,9 @@ td code:not(pre code) {
   margin-bottom: 16px;
 }
 
-.columns:has(pre) {
+/* blocks side by side get less width, so their code runs smaller; inline
+   code and tables in the columns keep the normal size */
+.columns pre {
   --fs-code: 12px;
 }
 
@@ -1152,8 +1180,9 @@ sup {
    wide: rails
    -------------------------------------------------------------------------- */
 
-/* two rails plus the frame, with room for scrollbar gutters */
-@media (min-width: 1220px) {
+/* two rails plus the frame, with room for scrollbar gutters:
+   720 + 2 * (230 + 24) + 32 */
+@media (min-width: 1260px) {
   .toc-fold {
     display: none;
   }
@@ -1166,7 +1195,7 @@ sup {
     width: var(--rail);
     /* aligns the first entry with the first prose baseline; re-measure if
        the prose or toc size or font changes */
-    margin-top: 8px;
+    margin-top: 9px;
     margin-right: var(--rail-gap);
     padding-left: 12px;
     border-left: 1px solid var(--line);
@@ -1208,6 +1237,10 @@ sup {
    -------------------------------------------------------------------------- */
 
 @media (max-width: 680px) {
+  :root {
+    --fs-1: 30px;
+  }
+
   body {
     margin-top: 14px;
   }

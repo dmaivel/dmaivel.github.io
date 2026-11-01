@@ -1,5 +1,6 @@
 {{- /* numeric columns get .num (mono, right-aligned), hex columns .code (mono);
-       explicit markdown alignment wins */ -}}
+       explicit markdown alignment wins. when the first column repeats (saxpy,
+       saxpy, sdot, ...) each new value starts a .group-start row */ -}}
 
 {{- $numeric := `^\*{0,2}[~<>+-]?[0-9][0-9.,]*(x[0-9.,]+)?\s*(s|ms|us|ns|%|B|KB|MB|GB|TB|KiB|MiB|GiB|TiB|px|x)?\*{0,2}\*?$` -}}
 {{- $hexish := `^\*{0,2}0[xX][0-9a-fA-F]+\*{0,2}$` -}}
@@ -34,6 +35,15 @@
   {{- end -}}
 {{- end -}}
 
+{{- /* grouped only if some value repeats on the next row; otherwise every row
+       would start a group */ -}}
+{{- $firsts := slice -}}
+{{- range .TBody -}}{{ $firsts = $firsts | append ((index . 0).Text | plainify | strings.TrimSpace) }}{{- end -}}
+{{- $grouped := false -}}
+{{- range $r, $v := $firsts -}}
+  {{- if gt $r 0 -}}{{ if eq $v (index $firsts (sub $r 1)) }}{{ $grouped = true }}{{ end }}{{- end -}}
+{{- end -}}
+
 <div class="table-wrapper">
   <table {{ range $k, $v := .Attributes }} {{ $k }}="{{ $v }}" {{ end }}>
     <thead>
@@ -51,9 +61,11 @@
       {{ end }}
     </thead>
     <tbody>
-      {{ range .TBody }}
-        <tr>
-          {{ range $i, $cell := . }}
+      {{ range $r, $row := .TBody }}
+        {{ $start := false }}
+        {{ if and $grouped (gt $r 0) }}{{ $start = ne (index $firsts $r) (index $firsts (sub $r 1)) }}{{ end }}
+        <tr{{ if $start }} class="group-start"{{ end }}>
+          {{ range $i, $cell := $row }}
             {{ $cls := index $classes $i }}
             {{ if $cell.Alignment }}
               <td{{ with $cls }} class="{{ . }}"{{ end }} style="text-align: {{ $cell.Alignment }}">{{ $cell.Text | safeHTML }}</td>
