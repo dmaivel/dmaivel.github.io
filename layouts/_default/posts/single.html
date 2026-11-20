@@ -1,17 +1,32 @@
 {{ define "main" }}
-  <h1><span>{{ .Title }}</span></h1>
-  {{ with .Params.subtitle }}<p class="deck">{{ . }}</p>{{ end }}
-  <p class="muted post-meta">
-    <span><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2, 2006" }}</time> · {{ .WordCount }} words · {{ .ReadingTime }} min read</span>
-    {{ with .Params.tags }}<span>{{ range $i, $t := . }}{{ if $i }} {{ end }}{{ partial "tag.html" (dict "name" $t) }}{{ end }}</span>{{ end }}
-  </p>
+  <header class="page-head">
+    <h1>{{ .Title }}</h1>
+    {{ with .Params.subtitle }}<p class="deck">{{ . }}</p>{{ end }}
+    <dl class="post-meta">
+      <div>
+        <dt>published</dt>
+        <dd><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 02, 2006" }}</time></dd>
+      </div>
+      <div>
+        <dt>length</dt>
+        <dd>{{ .ReadingTime }} min · {{ lang.FormatNumber 0 .WordCount }} words</dd>
+      </div>
+      {{ with .Params.tags }}
+        <div>
+          <dt>{{ cond (eq (len .) 1) "tag" "tags" }}</dt>
+          <dd>{{ range $i, $t := . }}{{ if $i }} {{ end }}{{ partial "tag.html" (dict "name" $t) }}{{ end }}</dd>
+        </div>
+      {{ end }}
+    </dl>
+  </header>
 
   {{/* .TableOfContents is never empty, so check the headings */}}
   {{ if .Fragments.Headings }}
     {{/* emitted twice, one per breakpoint: a <details> can't be open at one
          width and closed at another without js */}}
     {{ $list := replaceRE `</?nav[^>]*>` `` .TableOfContents }}
-    <nav class="toc toc-rail" aria-label="contents">{{ $list | safeHTML }}</nav>
+    {{/* zero-height sticky wrapper; the nav hangs into the left margin */}}
+    <div class="toc-rail"><nav class="toc" aria-label="contents">{{ $list | safeHTML }}</nav></div>
     <details class="toc toc-fold">
       <summary>contents</summary>
       {{ $list | safeHTML }}

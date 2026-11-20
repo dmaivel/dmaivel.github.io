@@ -28,10 +28,13 @@
   <link rel="preload" href="{{ "fonts/dm-mono-latin-400.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="{{ "fonts/dm-mono-latin-500.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="{{ "fonts/dm-mono-latin-400-italic.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
+  {{/* every page but home opens on a slab title */}}
+  {{ if not .IsHome }}
+    <link rel="preload" href="{{ "fonts/roboto-slab-latin-400.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
+  {{ end }}
   {{ if and .IsPage (eq .Section "posts") }}
     {{/* preload every face the post draws: one found only at layout lands
          after the text is drawn and visibly swaps in (main.css) */}}
-    <link rel="preload" href="{{ "fonts/roboto-slab-latin-400.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
     {{/* bold prose; bold inside a table is mono, so tables don't count */}}
     {{ if in (replaceRE `(?s)<table.*?</table>` "" .Content) "<strong>" }}
       <link rel="preload" href="{{ "fonts/roboto-slab-latin-700.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
@@ -40,10 +43,8 @@
     {{ if .Fragments.Headings }}
       <link rel="preload" href="{{ "fonts/jetbrains-mono-greek-400.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
     {{ end }}
-    {{/* arrows and box drawing: diagrams and footnote back-links */}}
-    {{ if or (in .Content "footnote-backref") (findRE `[\x{2190}-\x{21FF}\x{2500}-\x{259F}]` .Content 1) }}
-      <link rel="preload" href="{{ "fonts/ibm-plex-mono-box.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
-    {{ end }}
+    {{/* arrows and box drawing: meta └, diagrams, footnote back-links */}}
+    <link rel="preload" href="{{ "fonts/ibm-plex-mono-box.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
   {{ end }}
   {{/* syntax theme: syntax-violet.css, or syntax-vs.css for visual studio's */}}
   {{ $css := slice (resources.Get "css/main.css") (resources.Get "css/syntax-violet.css") | resources.Concat "css/site.css" }}

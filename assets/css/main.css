@@ -104,7 +104,8 @@
      widest diagrams, while longer lines scroll */
   --frame: 720px;
   --rail: 230px;
-  --rail-gap: 24px;
+  /* clears the section numbers hanging left of the prose (~60px for "δ.1.") */
+  --rail-gap: 72px;
 
   /* large enough that a title spans most of the column; phones take 30px */
   --fs-1: 38px;
@@ -146,7 +147,8 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  scrollbar-gutter: stable both-edges;
+  /* one edge: a left gutter cuts the header's full-width rule short */
+  scrollbar-gutter: stable;
 }
 
 body {
@@ -243,7 +245,7 @@ a:focus-visible {
 
 hr {
   border: 0;
-  border-top: 1px dashed var(--line-strong);
+  border-top: 1px solid var(--line);
   margin: 24px 0;
 }
 
@@ -274,7 +276,6 @@ body > nav {
   gap: 18px;
   margin-bottom: 20px;
   padding-bottom: 10px;
-  border-bottom: 1px dashed var(--line-strong);
   font-size: var(--fs-sm);
 }
 
@@ -364,7 +365,7 @@ body > nav > span {
   align-items: center;
   margin-top: 48px;
   padding-top: 16px;
-  border-top: 1px dashed var(--line-strong);
+  border-top: 1px solid var(--line);
 }
 
 .sponsor {
@@ -400,10 +401,6 @@ body > nav > span {
   width: 64px;
   height: 64px;
   border: 1px solid var(--line);
-}
-
-.muted {
-  color: var(--muted);
 }
 
 .index-heading {
@@ -491,6 +488,7 @@ body > nav > span {
 .post-list .row-sub {
   grid-row: 2;
   grid-column: 1 / -1;
+  color: var(--muted);
   font-style: italic;
 }
 
@@ -546,34 +544,92 @@ body > nav > span {
   line-height: 1.5;
 }
 
-.tag-index a {
-  margin-right: 8px;
+/* tags page: tag links with counts; each pair wraps whole */
+.tag-index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  font-size: var(--fs-sm);
+}
+
+.tag-index > span {
+  white-space: nowrap;
+}
+
+.tag-count {
+  color: var(--muted);
+  font-size: var(--fs-xs);
 }
 
 /* --------------------------------------------------------------------------
    article
    -------------------------------------------------------------------------- */
 
-/* date and length left, tags right */
+/* every page but home. the rule spans the window via border-image-outset,
+   which is ink overflow, so no horizontal scroll */
+.page-head {
+  margin-bottom: 40px;
+  padding: 40px 0 36px;
+  border-bottom: 1px solid var(--line);
+  border-image: linear-gradient(var(--line), var(--line)) 0 0 1 0 / 0 0 1px 0 / 0 100vw;
+}
+
+.page-head h1 {
+  margin-bottom: 14px;
+  font-family: var(--font-prose);
+  font-size: 44px;
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.page-head .deck {
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--font-prose);
+  font-size: 20px;
+  font-style: normal;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+/* term over a └ leader and its value; a pair wraps whole */
 .post-meta {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0 18px;
-  margin-bottom: 28px;
-  padding-bottom: 10px;
-  border-bottom: 1px dashed var(--line-strong);
-  font-size: var(--fs-xs);
+  gap: 14px 56px;
+  margin: 36px 0 0;
+}
+
+.post-meta dt {
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.post-meta dd {
+  margin: 2px 0 0;
+  color: var(--strong);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+}
+
+.post-meta dd::before {
+  content: "\2514\00a0" / "";
+  color: var(--line-strong);
 }
 
 .post-meta a {
   color: inherit;
-  white-space: nowrap;
+  text-decoration-color: var(--line-strong);
 }
 
 .post-meta a:hover,
 .post-meta a:focus-visible {
   color: var(--accent);
+  text-decoration-color: currentcolor;
 }
 
 .deck {
@@ -623,7 +679,7 @@ body > nav > span {
   gap: 24px;
   margin-top: 36px;
   padding-top: 16px;
-  border-top: 1px dashed var(--line-strong);
+  border-top: 1px solid var(--line);
   font-size: var(--fs-xs);
   line-height: 1.7;
   color: var(--muted);
@@ -790,6 +846,12 @@ main {
   color: var(--accent);
 }
 
+/* the section being read (main.js); mono keeps widths at 500 */
+.toc a[aria-current] {
+  color: var(--strong);
+  font-weight: 500;
+}
+
 .toc-rail {
   display: none;
   font-size: var(--fs-xs);
@@ -954,79 +1016,53 @@ td code:not(pre code) {
    alerts
    -------------------------------------------------------------------------- */
 
+/* styled like a blockquote, bar in the alert's colour */
 .alert {
   --alert-color: var(--muted);
-  position: relative;
-  margin: 28px 0 20px;
-  padding: 16px 16px 12px;
-  /* gray frame with the label cut into the top rule */
-  border: 1px solid var(--line-strong);
-  /* contains the shadow and fill layers */
-  isolation: isolate;
+  margin: 24px 0;
+  padding: 12px 16px 14px;
+  border-left: 3px solid var(--alert-color);
+  background: var(--code-bg);
 }
 
-/* hatched shadow down and right, hidden behind the page-filled card */
-.alert::before,
-.alert::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-}
-
-.alert::before {
-  inset: 7px -8px -8px 7px;
-  /* 6px svg tile so every stroke lands on whole pixels */
-  background: var(--line-strong);
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath d='M-1 1l2-2M0 6l6-6M5 7l2-2' stroke='%23000'/%3E%3C/svg%3E") 0 0 / 6px 6px;
-}
-
-.alert::after {
-  inset: 0;
-  background: var(--bg);
-}
-
+/* light values clear 4.6:1 on the tint, so the label can take them */
 .alert-note {
-  --alert-color: light-dark(#6c7f9d, #7b8ca7);
+  --alert-color: light-dark(#5f708a, #7b8ca7);
 }
 
 .alert-tip {
-  --alert-color: light-dark(#6f876f, #7b917b);
+  --alert-color: light-dark(#5f745f, #7b917b);
 }
 
 .alert-important {
-  --alert-color: light-dark(#85759b, #9284a6);
+  --alert-color: light-dark(#78698c, #9284a6);
 }
 
 .alert-warning {
-  --alert-color: light-dark(#9a7b4f, #a2865d);
+  --alert-color: light-dark(#866b45, #a2865d);
 }
 
 .alert-caution {
-  --alert-color: light-dark(#9a6767, #ab8181);
+  --alert-color: light-dark(#946363, #ab8181);
 }
 
-/* label centred on the top rule; its padding cuts the notch */
 .alert-title {
-  position: absolute;
-  top: 0;
-  left: 10px;
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 6px;
-  padding: 0 6px;
-  transform: translateY(-50%);
-  background: var(--bg);
+  margin-bottom: 8px;
   color: var(--alert-color);
   font-family: var(--font-mono);
-  font-size: var(--fs-sm);
+  /* the size of a post's unnumbered h4 labels */
+  font-size: var(--fs-body);
   font-weight: 500;
   line-height: 1;
 }
 
 .alert-icon {
   flex: 0 0 auto;
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
 }
 
 .alert-body > :last-child,
@@ -1155,6 +1191,8 @@ sup {
 .sidenote a {
   color: var(--muted);
   text-decoration-color: var(--line-strong);
+  /* prefer the <wbr> breaks from render-link.html */
+  overflow-wrap: break-word;
 }
 
 .footnotes a:hover,
@@ -1180,25 +1218,34 @@ sup {
    wide: rails
    -------------------------------------------------------------------------- */
 
-/* two rails plus the frame, with room for scrollbar gutters:
-   720 + 2 * (230 + 24) + 32 */
-@media (min-width: 1260px) {
+/* two rails plus the frame, with room for the scrollbar gutter:
+   720 + 2 * (230 + 72) + 16 */
+@media (min-width: 1340px) {
   .toc-fold {
     display: none;
   }
 
   .toc-rail {
     display: block;
+    position: sticky;
+    top: 24px;
+    height: 0;
+  }
+
+  .toc-rail .toc {
     position: absolute;
     right: 100%;
     box-sizing: border-box;
     width: var(--rail);
+    /* a long contents scrolls inside the window rather than off it */
+    max-height: calc(100vh - 48px);
+    overflow-y: auto;
     /* aligns the first entry with the first prose baseline; re-measure if
        the prose or toc size or font changes */
-    margin-top: 9px;
-    margin-right: var(--rail-gap);
+    margin: 9px var(--rail-gap) 0 0;
     padding-left: 12px;
     border-left: 1px solid var(--line);
+    scrollbar-width: thin;
   }
 
   .sidenote {
@@ -1239,6 +1286,24 @@ sup {
 @media (max-width: 680px) {
   :root {
     --fs-1: 30px;
+  }
+
+  .page-head {
+    margin-bottom: 32px;
+    padding: 16px 0 28px;
+  }
+
+  .page-head h1 {
+    font-size: 32px;
+  }
+
+  .page-head .deck {
+    font-size: 18px;
+  }
+
+  .post-meta {
+    margin-top: 28px;
+    column-gap: 28px;
   }
 
   body {

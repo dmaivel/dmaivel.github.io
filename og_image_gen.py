@@ -3,6 +3,7 @@
 import os
 import re
 import subprocess
+from html import escape
 from pathlib import Path
 from datetime import datetime
 
@@ -20,6 +21,10 @@ def parse_frontmatter(file_path):
     title_match = re.search(r'^title:\s*["\']?(.*?)["\']?\s*$', frontmatter, re.MULTILINE)
     if title_match:
         metadata['title'] = title_match.group(1).strip('"\'')
+
+    subtitle_match = re.search(r'^subtitle:\s*["\']?(.*?)["\']?\s*$', frontmatter, re.MULTILINE)
+    if subtitle_match:
+        metadata['subtitle'] = subtitle_match.group(1).strip('"\'')
 
     date_match = re.search(r'^date:\s*["\']?(.*?)["\']?\s*$', frontmatter, re.MULTILINE)
     if date_match:
@@ -39,27 +44,30 @@ def format_date(date_str):
     
     try:
         dt = datetime.fromisoformat(date_str.replace('Z', '+00:00'))
-        return dt.strftime("%b %-d, %Y")
+        # as the post header shows it: "May 05, 2024"
+        return dt.strftime("%b %d, %Y")
     except:
         return date_str
 
 def generate_tags_html(tags):
+    """The tags pair of the meta row, labelled like the post header."""
     if not tags:
         return ""
 
-    return '\n'.join(f'    <span class="tag">#{tag}</span>' for tag in tags)
+    label = 'tag' if len(tags) == 1 else 'tags'
+    values = ' '.join(f'#{escape(tag)}' for tag in tags)
+    return f'<div>\n        <dt>{label}</dt>\n        <dd>{values}</dd>\n      </div>'
 
 def title_font_size(title):
-    """Step the h1 down as the title grows so short and long titles both fill
-    the measure instead of one line rattling around at 100px."""
+    """Shrink the title as it grows so it stays within two lines."""
     n = len(title)
     if n <= 26:
-        return 84
+        return 88
     if n <= 40:
-        return 72
+        return 76
     if n <= 58:
-        return 60
-    return 52
+        return 64
+    return 54
 
 def extract_stats_from_built_page(md_file_path):
     """Word count and read time as the post page shows them (hugo's
@@ -77,10 +85,10 @@ def extract_stats_from_built_page(md_file_path):
         with open(built_html, 'r', encoding='utf-8') as f:
             content = f.read()
 
-        # the post's details line: "<date> \u00b7 N words \u00b7 M min read"
-        match = re.search(r'(\d+) words \u00b7 (\d+) min read', content)
+        # the post header's length: "M min \u00b7 N words" (N may be "4,576")
+        match = re.search(r'(\d+) min \u00b7 ([\d,]+) words', content)
         if match:
-            return match.group(1), match.group(2)
+            return match.group(2), match.group(1)
 
     except Exception as e:
         print(f"  Error reading built page: {e}")
@@ -104,10 +112,13 @@ def generate_og_image(md_file, template_path, output_dir):
     
     formatted_date = format_date(metadata.get('date', ''))
     tags_html = generate_tags_html(metadata.get('tags', []))
+    subtitle = metadata.get('subtitle')
+    deck_html = f'<p class="deck">{escape(subtitle)}</p>' if subtitle else ''
 
     word_count, read_time = extract_stats_from_built_page(md_file)
     
-    html = html.replace('{title}', title)
+    html = html.replace('{title}', escape(title))
+    html = html.replace('{deck}', deck_html)
     html = html.replace('{title_size}', str(title_font_size(title)))
     html = html.replace('{date}', formatted_date)
     html = html.replace('{tags}', tags_html)

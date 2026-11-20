@@ -16,14 +16,17 @@
   {{ end }}
   {{ $tags = sort $tags "name" }}
 
-  <h1><span>tags</span></h1>
+  <header class="page-head">
+    <h1>tags</h1>
+  </header>
 
+  {{/* the count sits outside the link, so the underline stops at the name */}}
   <p class="tag-index">
-    {{ range $tags }}<a href="#{{ .slug }}">#{{ .name }}</a>{{ end }}
+    {{ range $tags }}<span><a href="#{{ .slug }}">#{{ .name }}</a> <span class="tag-count">{{ len .pages }}</span></span>{{ end }}
   </p>
 
   {{ range $tags }}
-    <h2 id="{{ .slug }}">{{ .name }}</h2>
+    <h2 class="index-heading" id="{{ .slug }}">#{{ .name }}</h2>
     {{ partial "post-list.html" (dict "pages" (sort .pages "Date" "desc")) }}
   {{ end }}
 {{ end }}

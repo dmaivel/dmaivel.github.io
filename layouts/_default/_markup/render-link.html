@@ -1,0 +1,7 @@
+{{- /* bare urls may break after path "/" and before "#", not mid-word */ -}}
+{{- $text := .Text -}}
+{{- if eq (string .Text) .Destination -}}
+  {{- $text = replaceRE `([^:/])/` `$1/<wbr>` $text | replaceRE `#` `<wbr>#` | safeHTML -}}
+{{- end -}}
+<a href="{{ .Destination | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}>{{ $text }}</a>
+{{- /* trim the newline: hugo would otherwise emit it after every link */ -}}
