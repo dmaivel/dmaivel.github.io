@@ -3,57 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
-  {{/* follow the system without js; a stored choice overrides both below.
-       must track the --bg pair in main.css */}}
-  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
   <title>{{ if .IsHome }}{{ .Site.Title }}{{ else }}{{ .Title }} · {{ .Site.Title }}{{ end }}</title>
-  <script>
-    (function () {
-      /* must run before the body: revealing the toggle later shifts the nav */
-      document.documentElement.dataset.js = "";
-      try {
-        var t = localStorage.getItem("theme");
-        if (t === "light" || t === "dark") {
-          document.documentElement.dataset.theme = t;
-          document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) {
-            m.setAttribute("content", t === "dark" ? "#111111" : "#ffffff");
-          });
-        }
-      } catch (e) {}
-    })();
-  </script>
   <link rel="icon" href="{{ .Site.Params.favicon | relURL }}" type="image/png">
-  <link rel="preload" href="{{ "fonts/dm-mono-latin-400.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="{{ "fonts/dm-mono-latin-500.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="{{ "fonts/dm-mono-latin-400-italic.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
-  {{/* every page but home opens on a slab title */}}
-  {{ if not .IsHome }}
-    <link rel="preload" href="{{ "fonts/roboto-slab-latin-400.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
-  {{ end }}
-  {{ if and .IsPage (eq .Section "posts") }}
-    {{/* preload every face the post draws: one found only at layout lands
-         after the text is drawn and visibly swaps in (main.css) */}}
-    {{/* bold prose; bold inside a table is mono, so tables don't count */}}
-    {{ if in (replaceRE `(?s)<table.*?</table>` "" .Content) "<strong>" }}
-      <link rel="preload" href="{{ "fonts/roboto-slab-latin-700.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
-    {{ end }}
-    {{/* greek section numbers, in the headings and the contents */}}
-    {{ if .Fragments.Headings }}
-      <link rel="preload" href="{{ "fonts/jetbrains-mono-greek-400.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
-    {{ end }}
-    {{/* arrows and box drawing: meta └, diagrams, footnote back-links */}}
-    <link rel="preload" href="{{ "fonts/ibm-plex-mono-box.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
-  {{ end }}
-  {{/* syntax theme: syntax-violet.css, or syntax-vs.css for visual studio's */}}
-  {{ $css := slice (resources.Get "css/main.css") (resources.Get "css/syntax-violet.css") | resources.Concat "css/site.css" }}
-  {{ if hugo.IsProduction }}
-    {{ $css = $css | minify | fingerprint }}
-    <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
-  {{ else }}
-    <link rel="stylesheet" href="{{ $css.RelPermalink }}">
-  {{ end }}
+  {{/* syntax.css: hugo gen chromastyles --style=<name> > assets/css/syntax.css */}}
+  {{ $css := slice (resources.Get "css/style.css") (resources.Get "css/syntax.css") | resources.Concat "css/site.css" }}
+  {{ if hugo.IsProduction }}{{ $css = $css | minify | fingerprint }}{{ end }}
+  <link rel="stylesheet" href="{{ $css.RelPermalink }}">
   {{/* katex css only ships on pages that actually contain math */}}
   {{ $math := .Param "math" | default false }}
   {{ with .RawContent }}
@@ -65,18 +20,7 @@
   <link rel="alternate" type="application/rss+xml" title="{{ .Site.Title }}" href="{{ "index.xml" | absURL }}">
   {{ partial "opengraph.html" . }}
 </head>
-<body>
-  {{ partial "header.html" . }}
-  <main>
-    {{ block "main" . }}{{ end }}
-  </main>
-  {{ partial "footer.html" . }}
-  {{ $js := resources.Get "js/main.js" }}
-  {{ if hugo.IsProduction }}
-    {{ $js = $js | minify | fingerprint }}
-    <script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>
-  {{ else }}
-    <script src="{{ $js.RelPermalink }}" defer></script>
-  {{ end }}
+<body{{ if and .IsPage (eq .Section "posts") }} class="post"{{ else if .IsHome }} class="home"{{ end }}>
+  {{ block "main" . }}{{ end }}
 </body>
 </html>

@@ -1,3 +1,0 @@
-{{- /* tag.html — one tag link. call: partial "tag.html" (dict "name" $name) */ -}}
-{{- $name := .name -}}
-{{- printf "<a href=\"%s\">#%s</a>" (printf "/tags#%s" ($name | urlize) | relURL) $name | safeHTML -}}

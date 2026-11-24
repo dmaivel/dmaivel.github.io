@@ -1,8 +1,7 @@
 {{ define "main" }}
-  <header class="page-head">
-    <h1>{{ .Title }}</h1>
-  </header>
-  <article class="post-body">
+  <nav><a href="{{ .Site.Home.RelPermalink }}">{{ .Site.Title }}</a></nav>
+  <h1>{{ .Title }}</h1>
+  <article>
     {{ .Content }}
   </article>
 {{ end }}

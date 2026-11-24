@@ -2,6 +2,6 @@
        call: {{< diagram "caption" >}} ...art... {{< /diagram >}} */ -}}
 {{- $caption := .Get 0 -}}
 <figure class="diagram">
-  <pre><code>{{ trim .Inner "\n" | htmlEscape | safeHTML }}</code></pre>
+  <pre class="chroma"><code>{{ trim .Inner "\n" | htmlEscape | safeHTML }}</code></pre>
   {{- with $caption }}<figcaption>{{ . | markdownify }}</figcaption>{{ end -}}
 </figure>

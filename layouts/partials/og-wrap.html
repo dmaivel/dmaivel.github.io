@@ -1,0 +1,13 @@
+{{- /* og-wrap.html — break text into lines of at most .max characters.
+       call: partial "og-wrap.html" (dict "text" $s "max" 24); returns a slice */ -}}
+{{- $lines := slice -}}
+{{- $line := "" -}}
+{{- range split .text " " -}}
+  {{- if and $line (gt (add (add (strings.RuneCount $line) 1) (strings.RuneCount .)) $.max) -}}
+    {{- $lines = $lines | append $line -}}
+    {{- $line = . -}}
+  {{- else -}}
+    {{- $line = cond (eq $line "") . (printf "%s %s" $line .) -}}
+  {{- end -}}
+{{- end -}}
+{{- return ($lines | append $line) -}}

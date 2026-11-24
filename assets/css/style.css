@@ -1,0 +1,223 @@
+body {
+	font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Helvetica, Arial, sans-serif;
+	max-width: 650px;
+	margin: 40px auto;
+	padding: 0 10px;
+	line-height: 1.2;
+	font-size: 16px;
+	color: #2b2b2b;
+	background-color: #fff;
+}
+
+/* posts get more room for code; text stays under ~90 characters a line */
+body.post {
+	max-width: 720px;
+}
+
+/* blue-leaning indigo, between the old site's #6464e6 and a plain blue;
+   5.3:1 on white. visited links keep it */
+a {
+	color: #3d5af1;
+}
+
+h1, h2, h3 {
+	line-height: 1.0;
+}
+
+li {
+	line-height: 1.4;
+}
+
+.entries > li + li {
+	margin-top: 0.4em;
+}
+
+.icons {
+	display: flex;
+	align-items: center;
+	margin-top: 20px;
+}
+
+.icons a {
+	display: flex;
+	color: #2b2b2b;
+	margin-right: 14px;
+}
+
+.icons a:hover {
+	color: #3d5af1;
+}
+
+.icons svg {
+	width: 22px;
+	height: 22px;
+	fill: currentColor;
+}
+
+img {
+	max-width: 100%;
+}
+
+.avatar {
+	float: right;
+	margin: 0 0 10px 20px;
+	border-radius: 6px;
+}
+
+/* posts */
+
+.meta {
+	color: #666;
+}
+
+/* the date and subtitle belong to the title above them */
+.post h1 {
+	margin-bottom: 0.2em;
+}
+
+.post h1 + .meta {
+	margin-top: 0;
+}
+
+/* same on home, a little looser for normal-size text */
+.home h1 {
+	margin-bottom: 0.25em;
+}
+
+.home h1 + p {
+	margin-top: 0;
+}
+
+article {
+	font-size: 17px;
+}
+
+article p, article li {
+	line-height: 1.6;
+}
+
+article h2, article h3 {
+	margin-top: 1.6em;
+}
+
+/* a thin rule starts each section */
+article h2 {
+	padding-bottom: 0.3em;
+	border-bottom: 1px solid #ddd;
+}
+
+/* section links, from render-heading.html */
+.anchor {
+	color: #bbb;
+	font-weight: normal;
+	text-decoration: none;
+}
+
+.anchor:hover {
+	color: #3d5af1;
+}
+
+pre, code {
+	font-family: ui-monospace, Menlo, Consolas, "DejaVu Sans Mono", monospace;
+}
+
+/* inline code tracks the text around it; blocks stay at 14px. the chip
+   marks one-character code (x, 4) that monospace alone doesn't */
+code {
+	font-size: 0.85em;
+	background-color: #f0f0f0;
+	padding: 0.1em 0.3em;
+	border-radius: 3px;
+}
+
+pre code {
+	font-size: inherit;
+	background-color: transparent;
+	padding: 0;
+	border-radius: 0;
+}
+
+pre {
+	font-size: 14px;
+	background-color: #f5f5f5;
+	padding: 8px 10px;
+	overflow-x: auto;
+	line-height: 1.3;
+}
+
+.columns {
+	display: grid;
+	grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+	gap: 10px;
+}
+
+figure {
+	margin: 1em 0;
+}
+
+figcaption {
+	color: #666;
+	font-size: 14px;
+	text-align: center;
+}
+
+.alert {
+	border-left: 3px solid #3d5af1;
+	padding: 0 10px;
+	margin: 1em 0;
+}
+
+.alert-warning, .alert-caution {
+	border-left-color: #c60;
+}
+
+/* the label sits on the text, not a paragraph above it */
+.alert-title {
+	margin-bottom: 0;
+}
+
+.alert-title + * {
+	margin-top: 0.25em;
+}
+
+.table-wrapper {
+	overflow-x: auto;
+}
+
+table {
+	border-collapse: collapse;
+	width: 100%;
+}
+
+th, td {
+	border: 1px solid #ccc;
+	padding: 4px 8px;
+	text-align: left;
+}
+
+td.num, th.num {
+	text-align: right;
+}
+
+td.code {
+	font-family: ui-monospace, Menlo, Consolas, "DejaVu Sans Mono", monospace;
+}
+
+.footnotes {
+	font-size: 15px;
+}
+
+/* one note per item, spaced like the home lists rather than as paragraphs */
+.footnotes p {
+	margin: 0;
+}
+
+.footnotes li + li {
+	margin-top: 0.4em;
+}
+
+@media screen and (max-width: 600px) {
+	.columns {
+		grid-template-columns: 1fr;
+	}
+}

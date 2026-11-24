@@ -1,41 +1,16 @@
 {{ define "main" }}
-  <header class="page-head">
-    <h1>{{ .Title }}</h1>
-    {{ with .Params.subtitle }}<p class="deck">{{ . }}</p>{{ end }}
-    <dl class="post-meta">
-      <div>
-        <dt>published</dt>
-        <dd><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 02, 2006" }}</time></dd>
-      </div>
-      <div>
-        <dt>length</dt>
-        <dd>{{ .ReadingTime }} min · {{ lang.FormatNumber 0 .WordCount }} words</dd>
-      </div>
-      {{ with .Params.tags }}
-        <div>
-          <dt>{{ cond (eq (len .) 1) "tag" "tags" }}</dt>
-          <dd>{{ range $i, $t := . }}{{ if $i }} {{ end }}{{ partial "tag.html" (dict "name" $t) }}{{ end }}</dd>
-        </div>
-      {{ end }}
-    </dl>
-  </header>
-
-  {{/* .TableOfContents is never empty, so check the headings */}}
+  <nav><a href="{{ .Site.Home.RelPermalink }}">{{ .Site.Title }}</a></nav>
+  <h1>{{ .Title }}</h1>
+  <p class="meta">{{ with .Params.subtitle }}{{ . }} · {{ end }}<time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "January 2, 2006" }}</time></p>
+  <hr>
+  {{/* h2 and h3, per markup.tableOfContents in hugo.toml */}}
   {{ if .Fragments.Headings }}
-    {{/* emitted twice, one per breakpoint: a <details> can't be open at one
-         width and closed at another without js */}}
-    {{ $list := replaceRE `</?nav[^>]*>` `` .TableOfContents }}
-    {{/* zero-height sticky wrapper; the nav hangs into the left margin */}}
-    <div class="toc-rail"><nav class="toc" aria-label="contents">{{ $list | safeHTML }}</nav></div>
-    <details class="toc toc-fold">
-      <summary>contents</summary>
-      {{ $list | safeHTML }}
-    </details>
+    <nav class="toc" aria-label="contents">
+      <p><strong>contents</strong></p>
+      {{ replaceRE `</?nav[^>]*>` `` .TableOfContents | safeHTML }}
+    </nav>
   {{ end }}
-
-  <article class="post-body">
-    {{ partial "sidenotes.html" (dict "Content" .Content) | safeHTML }}
+  <article>
+    {{ .Content }}
   </article>
-
-  <nav class="post-nav-foot" aria-label="more posts">{{ partial "post-nav.html" . }}</nav>
 {{ end }}

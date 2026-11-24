@@ -2,9 +2,6 @@
 
 /_drafts/
 
-# og_image_gen.py's bytecode cache
-__pycache__/
-
 ## macos
 
 # General

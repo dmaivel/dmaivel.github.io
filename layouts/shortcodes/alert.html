@@ -1,7 +1,7 @@
 {{- $type := .Get 0 | default "note" -}}
-{{- $title := .Get 1 | default $type -}}
+{{- $title := .Get 1 | default (title $type) -}}
 
 <div class="alert alert-{{ $type }}">
-  <div class="alert-title">{{ partial "icon.html" (dict "name" $type "class" "alert-icon") }}{{ $title }}</div>
-  <div class="alert-body">{{ .Inner | markdownify }}</div>
+  <p class="alert-title"><strong>{{ $title }}:</strong></p>
+  {{ .Inner | .Page.RenderString (dict "display" "block") }}
 </div>
