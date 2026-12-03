@@ -1,16 +1,16 @@
 {{ define "main" }}
-  <nav><a href="{{ .Site.Home.RelPermalink }}">{{ .Site.Title }}</a></nav>
-  <h1>{{ .Title }}</h1>
-  <p class="meta">{{ with .Params.subtitle }}{{ . }} · {{ end }}<time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "January 2, 2006" }}</time></p>
-  <hr>
-  {{/* h2 and h3, per markup.tableOfContents in hugo.toml */}}
-  {{ if .Fragments.Headings }}
-    <nav class="toc" aria-label="contents">
-      <p><strong>contents</strong></p>
-      {{ replaceRE `</?nav[^>]*>` `` .TableOfContents | safeHTML }}
-    </nav>
-  {{ end }}
   <article>
-    {{ .Content }}
+    <header class="head">
+      <h1>{{ .Title }}</h1>
+      <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>
+      {{ with .Params.subtitle }}<p>{{ . }}</p>{{ end }}
+    </header>
+    {{/* contents: h2 and h3, hugo's default levels, without its nav wrapper */}}
+    {{ if .Fragments.Headings }}
+      <nav class="toc" aria-label="Contents">
+        {{ replaceRE `</?nav[^>]*>` `` .TableOfContents | safeHTML }}
+      </nav>
+    {{ end }}
+    {{ partial "sidenotes.html" (dict "Content" .Content) | safeHTML }}
   </article>
 {{ end }}

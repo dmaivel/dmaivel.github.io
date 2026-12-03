@@ -1,38 +1,26 @@
 {{ define "main" }}
-  {{ with .Site.Params.avatar }}<img class="avatar" src="{{ . }}" width="72" height="72" alt="">{{ end }}
-  <h1>{{ .Site.Title }}</h1>
-  {{ with .Site.Params.description }}<p>{{ . }}</p>{{ end }}
-  {{/* icons: octicons */}}
-  <nav class="icons">
-    <a href="https://github.com/{{ .Site.Params.github }}" rel="me" title="GitHub" aria-label="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/></svg></a>
-    <a href="mailto:{{ .Site.Params.email }}" title="Email" aria-label="Email"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.75 2h12.5c.966 0 1.75.784 1.75 1.75v8.5A1.75 1.75 0 0 1 14.25 14H1.75A1.75 1.75 0 0 1 0 12.25v-8.5C0 2.784.784 2 1.75 2ZM1.5 12.251c0 .138.112.25.25.25h12.5a.25.25 0 0 0 .25-.25V5.809L8.38 9.397a.75.75 0 0 1-.76 0L1.5 5.809v6.442Zm13-8.181v-.32a.25.25 0 0 0-.25-.25H1.75a.25.25 0 0 0-.25.25v.32L8 7.88Z"/></svg></a>
-    <a href="https://github.com/sponsors/{{ .Site.Params.github }}" title="Sponsor" aria-label="Sponsor"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m8 14.25.345.666a.75.75 0 0 1-.69 0l-.008-.004-.018-.01a7.152 7.152 0 0 1-.31-.17 22.055 22.055 0 0 1-3.434-2.414C2.045 10.731 0 8.35 0 5.5 0 2.836 2.086 1 4.25 1 5.797 1 7.153 1.802 8 3.02 8.847 1.802 10.203 1 11.75 1 13.914 1 16 2.836 16 5.5c0 2.85-2.045 5.231-3.885 6.818a22.066 22.066 0 0 1-3.744 2.584l-.018.01-.006.003h-.002ZM4.25 2.5c-1.336 0-2.75 1.164-2.75 3 0 2.15 1.58 4.144 3.365 5.682A20.58 20.58 0 0 0 8 13.393a20.58 20.58 0 0 0 3.135-2.211C12.92 9.644 14.5 7.65 14.5 5.5c0-1.836-1.414-3-2.75-3-1.373 0-2.609.986-3.029 2.456a.749.749 0 0 1-1.442 0C6.859 3.486 5.623 2.5 4.25 2.5Z"/></svg></a>
-    <a href="{{ "index.xml" | absURL }}" title="RSS" aria-label="RSS"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.002 2.725a.75.75 0 0 1 .797-.699C8.79 2.42 13.58 7.21 13.974 13.201a.75.75 0 0 1-1.497.098 10.502 10.502 0 0 0-9.776-9.776.747.747 0 0 1-.7-.798ZM2.84 7.05h-.002a7.002 7.002 0 0 1 6.113 6.111.75.75 0 0 1-1.49.178 5.503 5.503 0 0 0-4.8-4.8.75.75 0 0 1 .179-1.489ZM2 13a1 1 0 1 1 2 0 1 1 0 0 1-2 0Z"/></svg></a>
-  </nav>
-  <hr>
+  {{ with .Site.Params.description }}<p class="lede">{{ . }}</p>{{ end }}
+  <p class="links">
+    <a href="https://github.com/{{ .Site.Params.github }}" rel="me">github</a>
+    <a href="mailto:{{ .Site.Params.email }}">email</a>
+    <a href="https://github.com/sponsors/{{ .Site.Params.github }}">sponsor</a>
+    <a href="{{ "index.xml" | absURL }}">rss</a>
+  </p>
 
   {{ with .Site.Params.projects }}
-    <h2>working on</h2>
-    <ul class="entries">
-      {{ range . }}
-        <li><a href="{{ .url }}">{{ .name }}</a>: {{ .description }}</li>
-      {{ end }}
-    </ul>
+    <h2 class="label">working on</h2>
+    {{ partial "project-list.html" . }}
   {{ end }}
 
   {{ with .Site.Params.pastProjects }}
-    <h2>past projects</h2>
-    <ul class="entries">
-      {{ range . }}
-        <li><a href="{{ .url }}">{{ .name }}</a>: {{ .description }}</li>
-      {{ end }}
-    </ul>
+    <h2 class="label">past projects</h2>
+    {{ partial "project-list.html" . }}
   {{ end }}
 
-  <h2>posts</h2>
-  <ul class="entries">
+  <h2 class="label">posts</h2>
+  <ul class="index posts">
     {{ range (where .Site.RegularPages "Section" "posts").ByDate.Reverse }}
-      <li><a href="{{ .RelPermalink }}">{{ .Title }}</a> ({{ .Date.Format "2006" }})</li>
+      <li><a href="{{ .RelPermalink }}"><span><span class="name">{{ .Title }}</span>{{ with .Params.subtitle }}<span class="desc">{{ . }}</span>{{ end }}</span> <time class="when" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01" }}</time></a></li>
     {{ end }}
   </ul>
 {{ end }}

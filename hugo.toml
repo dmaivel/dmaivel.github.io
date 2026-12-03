@@ -17,10 +17,6 @@ enableRobotsTXT = true
 [markup.goldmark.parser]
   autoHeadingID = true
   autoHeadingIDType = "github"
-[markup.tableOfContents]
-  startLevel = 2
-  endLevel = 3
-  ordered = false
 
 [params]
   favicon = "./favicon.png"
@@ -29,37 +25,45 @@ enableRobotsTXT = true
   ogLocale = 'en_US'
   github = 'dmaivel'
   email = 'hi@dmaivel.com'
-  avatar = 'https://avatars.githubusercontent.com/u/38770072?v=4&s=144'
+  # avatar = 'https://avatars.githubusercontent.com/u/38770072?v=4'
 
   [[params.projects]]
     name = 'ntoseye'
     url = 'https://ntoseye.com'
+    years = '2024-present'
+    lang = 'Rust'
     description = 'WinDbg-like Windows kernel debugger for Linux and macOS hosts'
   [[params.projects]]
     name = 'binbun'
     url = 'https://binbun.org'
-    description = 'interactive disassembler and decompiler, built as reusable libraries'
+    years = '2026-present'
+    lang = 'Rust'
+    description = 'collaborative RE framework with an interactive decompiler'
 
   [[params.pastProjects]]
     name = 'SharedGL'
     url = 'https://github.com/dmaivel/SharedGL'
+    years = '2023-2024'
+    lang = 'C'
     description = 'OpenGL 4.6 for Windows guests in QEMU/KVM via shared memory & sockets'
   [[params.pastProjects]]
     name = 'covirt'
     url = 'https://github.com/dmaivel/covirt'
+    years = '2024'
+    lang = 'C++'
     description = 'x86-64 code virtualizer with obfuscation passes, including MBA'
   [[params.pastProjects]]
     name = 'libdecomp'
     url = 'https://github.com/dmaivel/libdecomp'
+    years = '2025'
+    lang = 'C'
     description = 'library for decompiling x86 and ARM64 bytecode into pseudocode'
   [[params.pastProjects]]
     name = 'vscc'
     url = 'https://github.com/dmaivel/vscc'
+    years = '2023'
+    lang = 'C'
     description = 'x86-64 JIT compiler backend with no third party dependencies'
-  [[params.pastProjects]]
-    name = 'glBLAS'
-    url = 'https://github.com/dmaivel/glBLAS'
-    description = 'BLAS functions written in OpenGL fragment shaders'
 
 [permalinks]
   posts = "/:contentbasename/"

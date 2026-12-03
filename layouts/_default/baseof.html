@@ -5,7 +5,34 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ if .IsHome }}{{ .Site.Title }}{{ else }}{{ .Title }} · {{ .Site.Title }}{{ end }}</title>
   <link rel="icon" href="{{ .Site.Params.favicon | relURL }}" type="image/png">
-  {{/* syntax.css: hugo gen chromastyles --style=<name> > assets/css/syntax.css */}}
+  {{/* page colours of both themes (style.css --bg) */}}
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e0e0e" media="(prefers-color-scheme: dark)">
+  {{/* theme: the system's unless the toggle chose one, kept in localStorage.
+       runs before the body, so a chosen theme shows from the first paint */}}
+  <script>
+    (function () {
+      var root = document.documentElement, bg = { light: "#ffffff", dark: "#0e0e0e" };
+      function use(theme) {
+        root.dataset.theme = theme;
+        document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.content = bg[theme]; });
+      }
+      try {
+        var saved = localStorage.getItem("theme");
+        if (saved === "light" || saved === "dark") use(saved);
+      } catch (e) {}
+      root.dataset.js = "";
+      document.addEventListener("click", function (e) {
+        if (!e.target.closest(".theme-toggle")) return;
+        var now = root.dataset.theme || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+        var next = now === "light" ? "dark" : "light";
+        use(next);
+        try { localStorage.setItem("theme", next); } catch (e) {}
+      });
+    })();
+  </script>
+  <link rel="preload" href="{{ "fonts/IBMPlexMono-Text.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{{ "fonts/IBMPlexMono-Bold.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
   {{ $css := slice (resources.Get "css/style.css") (resources.Get "css/syntax.css") | resources.Concat "css/site.css" }}
   {{ if hugo.IsProduction }}{{ $css = $css | minify | fingerprint }}{{ end }}
   <link rel="stylesheet" href="{{ $css.RelPermalink }}">
@@ -20,7 +47,16 @@
   <link rel="alternate" type="application/rss+xml" title="{{ .Site.Title }}" href="{{ "index.xml" | absURL }}">
   {{ partial "opengraph.html" . }}
 </head>
-<body{{ if and .IsPage (eq .Section "posts") }} class="post"{{ else if .IsHome }} class="home"{{ end }}>
-  {{ block "main" . }}{{ end }}
+<body>
+  {{/* the script above handles the toggle's click */}}
+  <header class="top">
+    {{ if .IsHome }}<h1>{{ .Site.Title }}</h1>{{ else }}<a href="{{ .Site.Home.RelPermalink }}">{{ .Site.Title }}</a>{{ end }}
+    <button class="theme-toggle" type="button" title="Toggle theme" aria-label="Toggle light and dark theme"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M8 1.5a6.5 6.5 0 0 1 0 13a6.5 6.5 0 0 1 0-13Zm0 1.5a5 5 0 0 0 0 10Z"/></svg></button>
+    {{/* s: the pixel size github serves, for a 96px slot at 1x and 2x */}}
+    {{ if .IsHome }}{{ with .Site.Params.avatar }}<img class="avatar" src="{{ . }}&s=96" srcset="{{ . }}&s=96 1x, {{ . }}&s=192 2x" width="96" height="96" alt="">{{ end }}{{ end }}
+  </header>
+  <main>
+    {{ block "main" . }}{{ end }}
+  </main>
 </body>
 </html>

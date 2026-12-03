@@ -1,4 +1,22 @@
 {{ define "main" }}
-  <h1>Not found</h1>
-  <p>Nothing lives here. Back to <a href="{{ .Site.Home.RelPermalink }}">{{ .Site.Title }}</a>.</p>
+  {{/* drawn, not interactive: hidden from screen readers, which get the
+       heading instead. cat.svg is the card's cat (assets/og/base.html)
+       with its text turned to outlines */}}
+  <h1 class="sr">Page not found</h1>
+  <div class="term" aria-hidden="true">
+    <p><span class="ps">$</span> cat <span class="path">page</span></p>
+    <p class="out">cat: <span class="path">page</span>: No such file or directory</p>
+    <p><span class="ps">$</span> ls</p>
+    <p class="out">cat</p>
+    <p><span class="ps">$</span> cat cat</p>
+    {{ (resources.Get "cat.svg").Content | safeHTML }}
+    <p><span class="ps">$</span> <span class="cursor"></span></p>
+  </div>
+  <script>
+    (function () {
+      var path = location.pathname;
+      try { path = decodeURI(path); } catch (e) {}
+      document.querySelectorAll(".path").forEach(function (el) { el.textContent = path; });
+    })();
+  </script>
 {{ end }}

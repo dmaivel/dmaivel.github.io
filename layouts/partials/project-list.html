@@ -1,0 +1,8 @@
+{{- /* project-list.html: an .index row per project. years are written
+       2023-2024 or 2024-present in hugo.toml and set as 2023–2024 and 2024–.
+       call: partial "project-list.html" .Site.Params.projects */ -}}
+<ul class="index">
+  {{ range . }}
+    <li><a href="{{ .url }}"><span class="name">{{ .name }}</span> <span class="desc">{{ .description }}</span> <span class="lang">{{ .lang }}</span> <span class="when">{{ replace (replace .years "-present" "–") "-" "–" }}</span></a></li>
+  {{ end }}
+</ul>

@@ -1,0 +1,4 @@
+{{- /* heading.html: a post heading, with its markdown hashes as a link to
+       itself. used by render-heading.html.
+       call: partial "heading.html" (dict "level" 2 "id" "design" "text" "design") */ -}}
+<h{{ .level }} id="{{ .id }}"><a class="anchor" href="#{{ .id }}" aria-label="link to this section">{{ strings.Repeat .level "#" }}</a>{{ .text }}</h{{ .level }}>

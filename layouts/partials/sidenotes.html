@@ -1,0 +1,31 @@
+{{- /* sidenotes.html: copies each short footnote next to its reference as a
+       .sidenote, which css floats into the right rail on wide screens; the
+       bottom list then hides it. longer notes (several paragraphs, lists, or
+       past $maxRail characters) stay at the bottom, their marker tagged.
+       call: partial "sidenotes.html" (dict "Content" .Content) | safeHTML */ -}}
+{{ $content := .Content }}
+{{/* longest note (plain-text chars) the rail takes, about a dozen lines */}}
+{{ $maxRail := 320 }}
+{{ range $i := seq 1 100 }}
+  {{ $matches := findRE (printf `(?s)<li id="fn:%d"[^>]*>(.*?)</li>` $i) $content 1 }}
+  {{ if $matches }}
+    {{/* explicit value: lifted notes are hidden from the list, which would renumber */}}
+    {{ $content = replaceRE (printf `(?s)(<li id="fn:%d")` $i) (printf `$1 value="%d"` $i) $content }}
+    {{ $li := index $matches 0 }}
+    {{ $body := replaceRE (printf `(?s)^<li id="fn:%d"[^>]*>(.*)</li>$` $i) `$1` $li }}
+    {{/* a note referenced more than once gets #fnref1:N, #fnref2:N … back-links */}}
+    {{ $body = replaceRE (printf `(?s)(?:&#160;)?<a href="#fnref\d*:%d"[^>]*>.*?</a>` $i) "" $body }}
+    {{ $body = replaceRE `(?s)^\s*(.*?)\s*$` `$1` $body }}
+    {{ $paraCount := len (findRE `<p>` $body) }}
+    {{ if and (eq $paraCount 1) (not (findRE `(?s)<li[ >]` $body)) (le (strings.RuneCount (plainify $body)) $maxRail) }}
+      {{ $note := replaceRE `(?s)^<p>(.*)</p>$` `$1` $body }}
+      {{ $note = replaceRE `\$` `$$` $note }}
+      {{ $sn := printf `<span class="sidenote" role="note"><span class="sidenote-number">%d</span>%s</span>` $i $note }}
+      {{ $content = replaceRE (printf `(?s)<sup id="fnref:%d"[^>]*>.*?</sup>` $i) (printf `$0%s` $sn) $content }}
+      {{ $content = replaceRE (printf `(?s)(<li id="fn:%d")` $i) `$1 class="is-sidenote"` $content }}
+    {{ else }}
+      {{ $content = replaceRE (printf `(?s)(<sup id="fnref:%d")` $i) `$1 data-fn-bottom` $content }}
+    {{ end }}
+  {{ end }}
+{{ end }}
+{{ return $content }}

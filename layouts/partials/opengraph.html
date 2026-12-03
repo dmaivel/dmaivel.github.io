@@ -24,24 +24,23 @@
          base.png is og/base.html (background and cat), rendered once:
          google-chrome-stable --headless=new --hide-scrollbars --window-size=1200,630 \
            --screenshot=assets/og/base.png assets/og/base.html
-         fonts: noto sans (ofl), subset to latin */ -}}
-  {{- $bold := resources.Get "og/NotoSans-Bold.ttf" -}}
-  {{- $regular := resources.Get "og/NotoSans-Regular.ttf" -}}
+         font: ibm plex mono text (ofl), subset to latin */ -}}
+  {{- $regular := resources.Get "og/IBMPlexMono-Text.ttf" -}}
   {{- /* stacked up from the date, so a longer subtitle lifts the title.
          hugo wraps only at the image edge, so lines are broken here: the
-         title at ~24 chars, the subtitle at ~42 to clear the cat */ -}}
+         title at ~24 chars, the subtitle at ~36 to clear the cat */ -}}
   {{- $filters := slice
-    (images.Text .Site.Title (dict "font" $regular "size" 30 "color" "#3d5af1" "x" 80 "y" 72))
-    (images.Text (.Date.Format "January 2, 2006") (dict "font" $regular "size" 30 "color" "#666666" "x" 80 "y" 550 "aligny" "bottom"))
+    (images.Text .Site.Title (dict "font" $regular "size" 30 "color" "#868686" "x" 80 "y" 72))
+    (images.Text (.Date.Format "January 2, 2006") (dict "font" $regular "size" 30 "color" "#868686" "x" 80 "y" 550 "aligny" "bottom"))
   -}}
   {{- $bottom := 470 -}}
   {{- with .Params.subtitle -}}
-    {{- $sub := partial "og-wrap.html" (dict "text" . "max" 42) -}}
-    {{- $filters = $filters | append (images.Text (delimit $sub "\n") (dict "font" $regular "size" 38 "color" "#666666" "linespacing" 8 "x" 80 "y" $bottom "aligny" "bottom")) -}}
+    {{- $sub := partial "og-wrap.html" (dict "text" . "max" 36) -}}
+    {{- $filters = $filters | append (images.Text (delimit $sub "\n") (dict "font" $regular "size" 38 "color" "#868686" "linespacing" 8 "x" 80 "y" $bottom "aligny" "bottom")) -}}
     {{- $bottom = sub $bottom (add (mul (len $sub) 46) 20) -}}
   {{- end -}}
   {{- $title := partial "og-wrap.html" (dict "text" .Title "max" 24) -}}
-  {{- $filters = $filters | append (images.Text (delimit $title "\n") (dict "font" $bold "size" 72 "color" "#2b2b2b" "linespacing" 8 "x" 80 "y" $bottom "aligny" "bottom")) -}}
+  {{- $filters = $filters | append (images.Text (delimit $title "\n") (dict "font" $regular "size" 64 "color" "#f4f4f4" "linespacing" 8 "x" 80 "y" $bottom "aligny" "bottom")) -}}
   {{- $image := (resources.Get "og/base.png" | images.Filter $filters).Permalink -}}
   <meta property="og:image" content="{{ $image }}">
   <meta property="og:image:width" content="1200" />
