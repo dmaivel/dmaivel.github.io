@@ -1,0 +1,10 @@
+{{- if eq .Type "alert" -}}
+<div class="alert alert-{{ .AlertType }}">
+  <p class="alert-title"><strong>{{ .AlertTitle | default (title .AlertType) }}</strong></p>
+  {{ .Text }}
+</div>
+{{- else -}}
+<blockquote>
+  {{ .Text }}
+</blockquote>
+{{- end }}

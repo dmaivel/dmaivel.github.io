@@ -1,7 +1,0 @@
-{{- $type := .Get 0 | default "note" -}}
-{{- $title := .Get 1 | default (title $type) -}}
-
-<div class="alert alert-{{ $type }}">
-  <p class="alert-title"><strong>{{ $title }}</strong></p>
-  {{ .Inner | .Page.RenderString (dict "display" "block") }}
-</div>

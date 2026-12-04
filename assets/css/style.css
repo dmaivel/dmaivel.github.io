@@ -49,6 +49,7 @@
 	color-scheme: light dark;
 	--bg: light-dark(#ffffff, #0e0e0e);
 	--surface: light-dark(#f6f6f6, #161616);
+	--code: light-dark(#f0f0f0, #222222);
 	--rule: light-dark(#e2e2e2, #282828);
 	--text: light-dark(#2a2a2a, #c4c4c4);
 	--strong: light-dark(#000000, #f4f4f4);
@@ -242,6 +243,8 @@ img {
 }
 
 .index.posts .name {
+	display: inline-block;
+	min-width: 26ch;
 	margin-right: 2ch;
 }
 
@@ -412,7 +415,7 @@ pre, code {
 
 code {
 	color: var(--strong);
-	background-color: var(--surface);
+	background-color: var(--code);
 	padding: 0.15em 0.3em;
 	border-radius: 2px;
 }
@@ -626,6 +629,10 @@ td.num, th.num {
 		grid-row: 2;
 		grid-column: 1 / -1;
 		margin-bottom: 0.5lh;
+	}
+
+	.index.posts .name {
+		display: inline;
 	}
 
 	/* two lines tall: the name and the blank line under it */

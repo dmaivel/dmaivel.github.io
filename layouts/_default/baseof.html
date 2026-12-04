@@ -33,6 +33,10 @@
   </script>
   <link rel="preload" href="{{ "fonts/IBMPlexMono-Text.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="{{ "fonts/IBMPlexMono-Bold.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
+  {{/* the italic face is only preloaded on pages that set italics (em, h3) */}}
+  {{ if findRE `<(em|h3)[ >]` .Content 1 }}
+    <link rel="preload" href="{{ "fonts/IBMPlexMono-TextItalic.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
+  {{ end }}
   {{ $css := slice (resources.Get "css/style.css") (resources.Get "css/syntax.css") | resources.Concat "css/site.css" }}
   {{ if hugo.IsProduction }}{{ $css = $css | minify | fingerprint }}{{ end }}
   <link rel="stylesheet" href="{{ $css.RelPermalink }}">

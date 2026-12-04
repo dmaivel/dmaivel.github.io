@@ -9,9 +9,8 @@ Compute libraries, like CUDA and OpenCL, are responsible for handling the comput
 
 In this article, we explore the bare-bones of a compute library, the implementations of kernels like `saxpy`, `sdot`, and `sgemm`, and compare the performance of compute over the rendering pipeline to that of `cuBLAS`.
 
-{{< alert "note" >}}
-Benchmarks in this article measured total program runtime, not isolated kernel execution. For smaller workloads, initialization overhead likely accounts for some or all of the performance difference. The large-matrix results are probably more representative of actual throughput differences. The tests were conducted with a GPU from 2017; don't expect this to be practical on modern systems, nonetheless *slightly* older ones. Take all comparisons with a grain of salt.
-{{< /alert >}}
+> [!NOTE]
+> Benchmarks in this article measured total program runtime, not isolated kernel execution. For smaller workloads, initialization overhead likely accounts for some or all of the performance difference. The large-matrix results are probably more representative of actual throughput differences. The tests were conducted with a GPU from 2017; don't expect this to be practical on modern systems, nonetheless *slightly* older ones. Take all comparisons with a grain of salt.
 
 ## design
 
